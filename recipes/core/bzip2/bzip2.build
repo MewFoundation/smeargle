@@ -44,8 +44,8 @@ package() {
     make PREFIX="${PKG_DIR}/usr" install
 
     install -m755 bzip2-shared "${PKG_DIR}/usr/bin/bzip2"
-    install -m755 libbz2.so.${VERSION}.0.8 "${PKG_DIR}/usr/lib/"
-    ln -s libbz2.so.${VERSION}.0.8 "${PKG_DIR}/usr/lib/libbz2.so"
+    install -m755 libbz2.so.1.0.8 "${PKG_DIR}/usr/lib/"
+    ln -s libbz2.so.1.0.8 "${PKG_DIR}/usr/lib/libbz2.so"
 
     for link in bunzip2 bzcat; do
         ln -s bzip2 "${PKG_DIR}/usr/bin/${link}"
