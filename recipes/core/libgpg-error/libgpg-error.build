@@ -3,7 +3,7 @@
 # libgpg-error package information
 
 NAME="libgpg-error"
-VERSION="1.58"
+VERSION="1.62"
 RELEASE="1"
 DESCRIPTION="A library with error codes for GnuPG related software"
 LICENSE="LGPL-2.1-or-later AND GPL-2.0-or-later"
