@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# freetype package information
+
+NAME="freetype"
+VERSION="2.15.0"
+RELEASE="1"
+DESCRIPTION="A free, high-quality font rendering library"
+LICENSE="FTL OR GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.savannah.gnu.org/releases/freetype/freetype-${VERSION}.tar.xz"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "zlib"
+    "bzip2"
+    "libpng"
+    "brotli"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+    "bzip2"
+    "libpng"
+    "brotli"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--with-bzip2"
+    "--with-png"
+    "--with-brotli"
+    "--with-harfbuzz=no"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
