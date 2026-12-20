@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://sourceware.org/pub/bzip2/bzip2-${VERSION}.tar.gz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
 
 
 # Build dependencies
