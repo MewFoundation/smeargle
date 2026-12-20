@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# nghttp2 package information
+
+NAME="nghttp2"
+VERSION="1.71.0"
+RELEASE="1"
+DESCRIPTION="An implementation of the HTTP/2 protocol"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/nghttp2/nghttp2/releases/download/v${VERSION}/nghttp2-${VERSION}.tar.xz"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "openssl"
+    "zlib"
+    "libxml2"
+    "c-ares"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "zlib"
+    "libxml2"
+    "c-ares"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--enable-lib-only"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
