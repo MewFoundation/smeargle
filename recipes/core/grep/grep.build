@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://ftp.gnu.org/gnu/grep/grep-${VERSION}.tar.xz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:2649b27c0e90e632eadcd757be06c6e9a4f48d941de51e7c0f83ff76408a07b9"
 
 
 # Build dependencies
