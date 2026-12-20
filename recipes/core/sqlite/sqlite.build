@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# sqlite package information
+
+NAME="sqlite"
+VERSION="3.55.0"
+RELEASE="1"
+DESCRIPTION="A small, self-contained SQL database engine"
+LICENSE="blessing"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://sqlite.org/2026/sqlite-autoconf-3550000.tar.gz"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "readline"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "readline"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--enable-rtree"
+    "--enable-fts3"
+    "--enable-fts4"
+    "--enable-fts5"
+    "--enable-json1"
+    "CFLAGS=-DSQLITE_ENABLE_COLUMN_METADATA=1 -DSQLITE_ENABLE_DBSTAT_VTAB=1 -DSQLITE_ENABLE_FTS3_TOKENIZER=1 -DSQLITE_ENABLE_MATH_FUNCTIONS=1 -DSQLITE_ENABLE_UNLOCK_NOTIFY=1 -DSQLITE_THREADSAFE=1"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
