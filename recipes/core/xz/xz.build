@@ -3,7 +3,7 @@
 # xz package information
 
 NAME="xz"
-VERSION="5.8.2"
+VERSION="5.8.5"
 RELEASE="1"
 DESCRIPTION="A general-purpose data compression library and utility"
 LICENSE="MIT AND GPL-2.0-or-later AND LGPL-2.1-or-later"
