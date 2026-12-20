@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://gnupg.org/ftp/gcrypt/libksba/libksba-${VERSION}.tar.bz2"
-CHECKSUM="TODO"
+CHECKSUM="sha256:c7e7cf0fa8c556bcd80758bf2dc842bc023fd07461ea684789029db4252c1122"
 
 
 # Build dependencies
