@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# guile package information
+
+NAME="guile"
+VERSION="3.0.10"
+RELEASE="1"
+DESCRIPTION="GNU extension language and Scheme implementation"
+LICENSE="LGPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/guile/guile-${VERSION}.tar.xz"
+CHECKSUM="sha256:bd7168517fd526333446d4f7ab816527925634094fbd37322e17e2b8d8e76388"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "bdwgc"
+    "libffi"
+    "gmp"
+    "libunistring"
+    "readline"
+    "ncurses"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-error-on-warning"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

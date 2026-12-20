@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# xauth package information
+
+NAME="xauth"
+VERSION="1.1.4"
+RELEASE="1"
+DESCRIPTION="X authority file utility"
+LICENSE="X11"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.x.org/releases/individual/app/xauth-${VERSION}.tar.xz"
+CHECKSUM="sha256:e9318141464ad7b4dc0f8564a580f0d20f977c85a388cc40d5a766206151c690"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "make"
+    "libxau"
+    "libxext"
+    "libxmu"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libxau"
+    "libxext"
+    "libxmu"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

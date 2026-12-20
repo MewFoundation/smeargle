@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# sshfs package information
+
+NAME="sshfs"
+VERSION="3.7.5"
+RELEASE="1"
+DESCRIPTION="Filesystem client based on SSH File Transfer Protocol"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/libfuse/sshfs/releases/download/sshfs-${VERSION}/sshfs-${VERSION}.tar.xz"
+CHECKSUM="sha256:0e45db63c2d00919db3174134fa234c6e0682d6fe573c46312d1d53d1d61a8bb"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "meson"
+    "ninja"
+    "pkgconf"
+    "fuse"
+    "glib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "fuse"
+    "glib"
+    "openssh"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

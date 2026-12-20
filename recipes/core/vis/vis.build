@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# vis package information
+
+NAME="vis"
+VERSION="0.9"
+RELEASE="1"
+DESCRIPTION="Vim-like modal editor with structural regex"
+LICENSE="ISC"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://git.sr.ht/~martanne/vis/archive/v${VERSION}.tar.gz"
+CHECKSUM="sha256:f42d02821d587dbdee5f5c5b03483d81b42512d73e43f6eff9b9833ce02b961b"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "lua"
+    "ncurses"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

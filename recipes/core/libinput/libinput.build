@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libinput package information
+
+NAME="libinput"
+VERSION="1.28.1"
+RELEASE="1"
+DESCRIPTION="Input device handling library for Wayland compositors"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://gitlab.freedesktop.org/libinput/libinput/-/archive/${VERSION}/libinput-${VERSION}.tar.bz2"
+CHECKSUM="sha256:19e5337ec10fdf920c8d1f4ece63cd7d1c12279ee26e347e30e98e2942d9e1aa"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "meson"
+    "ninja"
+    "pkgconf"
+    "libevdev"
+    "libwacom"
+    "libxkbcommon"
+    "util-linux"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libevdev"
+    "libwacom"
+    "libxkbcommon"
+    "util-linux"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dtests=false"
+    "-Ddocumentation=false"
+    "-Dlibwacom=true"
+    "-Dudev-dir=/lib/udev"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libepoxy package information
+
+NAME="libepoxy"
+VERSION="1.5.10"
+RELEASE="1"
+DESCRIPTION="OpenGL function pointer management library"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/anholt/libepoxy/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:a7ced37f4102b745ac86d6a70a9da399cc139ff168ba6b8002b4d8d43c900c15"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "python"
+    "libx11"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libx11"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dtests=false"
+    "-Degl=yes"
+    "-Dglx=yes"
+    "-Dx11=true"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

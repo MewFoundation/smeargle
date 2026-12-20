@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# lame package information
+
+NAME="lame"
+VERSION="3.100"
+RELEASE="1"
+DESCRIPTION="LAME MP3 encoder library and frontend"
+LICENSE="LGPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://downloads.sourceforge.net/project/lame/lame/${VERSION}/lame-${VERSION}.tar.gz"
+CHECKSUM="sha256:ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "make"
+    "nasm"
+    "ncurses"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "ncurses"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--enable-nasm"
+    "--disable-gtktest"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

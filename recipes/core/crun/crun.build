@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# crun package information
+
+NAME="crun"
+VERSION="1.21"
+RELEASE="1"
+DESCRIPTION="Fast and low-memory footprint OCI container runtime"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/containers/crun/releases/download/${VERSION}/crun-${VERSION}.tar.gz"
+CHECKSUM="sha256:4bfb700e764a4804a4de3ecf07753f4c391005356d60356df65d80ae0914c486"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "libseccomp"
+    "libcap"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libseccomp"
+    "libcap"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--disable-systemd"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

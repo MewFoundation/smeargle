@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# ragel package information
+
+NAME="ragel"
+VERSION="6.10"
+RELEASE="1"
+DESCRIPTION="State machine compiler"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.colm.net/files/ragel/ragel-${VERSION}.tar.gz"
+CHECKSUM="sha256:5f156edb65d20b856d638dd9ee2dfb43285914d9aa2b6ec779dac0270cd56c3f"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

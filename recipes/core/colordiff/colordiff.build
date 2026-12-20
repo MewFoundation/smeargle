@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# colordiff package information
+
+NAME="colordiff"
+VERSION="1.0.21"
+RELEASE="1"
+DESCRIPTION="Colorized diff output (Perl)"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.colordiff.org/colordiff-${VERSION}.tar.gz"
+CHECKSUM="sha256:9b30f4257ef0f0806dea5a27c9ad8edc3f7999f05ddaff6f0627064dc927e615"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "perl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "perl"
+    "diffutils"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

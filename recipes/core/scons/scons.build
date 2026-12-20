@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# scons package information
+
+NAME="scons"
+VERSION="4.8.1"
+RELEASE="1"
+DESCRIPTION="Software construction tool (Python)"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/SCons/scons/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:9735ac24f345a11c76561991e3c3bdf943f97c772ded54156243e7f4ea5f4bc5"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "python"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

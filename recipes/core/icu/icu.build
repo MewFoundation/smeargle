@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# icu package information
+
+NAME="icu"
+VERSION="76.1"
+RELEASE="1"
+DESCRIPTION="International Components for Unicode"
+LICENSE="Unicode-DFS-2016"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/unicode-org/icu/releases/download/release-76-1/icu4c-76_1-src.tgz"
+CHECKSUM="sha256:dfacb46bfe4747410472ce3e1144bf28a102feeaa4e3875bac9b4c6cf30f4f3e"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--enable-shared"
+    "--disable-samples"
+    "--disable-tests"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

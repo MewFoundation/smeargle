@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# rxvt-unicode package information
+
+NAME="rxvt-unicode"
+VERSION="9.31"
+RELEASE="1"
+DESCRIPTION="Unicode-capable rxvt terminal emulator"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="http://dist.schmorp.de/rxvt-unicode/Attic/rxvt-unicode-${VERSION}.tar.bz2"
+CHECKSUM="sha256:aaa13fcbc149fe0f3f391f933279580f74a96fd312d6ed06b8ff03c2d46672e8"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libx11"
+    "libxft"
+    "fontconfig"
+    "perl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--enable-perl"
+    "--enable-unicode3"
+    "--enable-256-color"
+    "--enable-xft"
+    "--enable-font-styles"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

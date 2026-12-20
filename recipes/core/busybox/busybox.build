@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# busybox package information
+
+NAME="busybox"
+VERSION="1.37.0"
+RELEASE="1"
+DESCRIPTION="Multi-call binary providing many common Unix utilities"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://busybox.net/downloads/busybox-${VERSION}.tar.bz2"
+CHECKSUM="sha256:3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "PREFIX=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

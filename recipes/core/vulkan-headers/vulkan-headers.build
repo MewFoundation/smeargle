@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# vulkan-headers package information
+
+NAME="vulkan-headers"
+VERSION="1.4.309"
+RELEASE="1"
+DESCRIPTION="Khronos Vulkan API header files and registry"
+LICENSE="Apache-2.0"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:437925ada160d86ed763d29dcb9318c1bb0d024d7deaf77bc7c170b8eb6b6f10"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "cmake"
+    "ninja"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

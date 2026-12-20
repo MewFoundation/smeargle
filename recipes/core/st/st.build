@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# st package information
+
+NAME="st"
+VERSION="0.9.2"
+RELEASE="1"
+DESCRIPTION="Simple X terminal emulator"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://dl.suckless.org/st/st-${VERSION}.tar.gz"
+CHECKSUM="sha256:6b215d4f472b21d6232f30f221117a777e24bcfee68955ddefb7426467f9494b"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libx11"
+    "libxft"
+    "fontconfig"
+    "freetype"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

@@ -1,0 +1,63 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# gdb package information
+
+NAME="gdb"
+VERSION="15.2"
+RELEASE="1"
+DESCRIPTION="GNU debugger"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/gdb/gdb-${VERSION}.tar.xz"
+CHECKSUM="sha256:83350ccd35b5b5a0cba6b334c41294ea968158c573940904f00b92f76345314d"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "gmp"
+    "mpfr"
+    "expat"
+    "ncurses"
+    "readline"
+    "python"
+    "zlib"
+    "xz"
+    "elfutils"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--with-python=/usr/bin/python3"
+    "--disable-sim"
+    "--without-guile"
+    "--with-system-readline"
+    "--with-expat"
+    "--with-debuginfod=no"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

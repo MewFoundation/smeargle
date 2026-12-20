@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# cifs-utils package information
+
+NAME="cifs-utils"
+VERSION="7.4"
+RELEASE="1"
+DESCRIPTION="Utilities for mounting and managing CIFS/SMB shares"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.samba.org/pub/linux-cifs/cifs-utils/cifs-utils-${VERSION}.tar.bz2"
+CHECKSUM="sha256:53353d05c30b4fc9dac006a8f0c5054cdd8a1834c176313c91e4694025c4b891"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "libcap-ng"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libcap-ng"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--disable-pam"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

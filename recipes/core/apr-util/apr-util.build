@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# apr-util package information
+
+NAME="apr-util"
+VERSION="1.6.3"
+RELEASE="1"
+DESCRIPTION="Apache Portable Runtime utility library"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://archive.apache.org/dist/apr/apr-util-${VERSION}.tar.bz2"
+CHECKSUM="sha256:a41076e3710746326c3945042994ad9a4fcac0ce0277dd8fea076fec3c9772b5"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "apr"
+    "expat"
+    "openssl"
+    "sqlite"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--with-apr=/usr"
+    "--with-expat=/usr"
+    "--with-openssl=/usr"
+    "--with-sqlite3=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

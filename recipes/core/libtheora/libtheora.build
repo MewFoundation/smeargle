@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libtheora package information
+
+NAME="libtheora"
+VERSION="1.1.1"
+RELEASE="1"
+DESCRIPTION="Theora video codec library"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://downloads.xiph.org/releases/theora/libtheora-${VERSION}.tar.xz"
+CHECKSUM="sha256:f36da409947aa2b3dcc6af0a8c2e3144bc19db2ed547d64e9171c59c66561c61"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "make"
+    "libogg"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libogg"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--disable-examples"
+    "--disable-spec"
+    "--disable-oggtest"
+    "--disable-vorbistest"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

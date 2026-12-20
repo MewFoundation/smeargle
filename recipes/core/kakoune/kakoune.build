@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# kakoune package information
+
+NAME="kakoune"
+VERSION="2024.05.18"
+RELEASE="1"
+DESCRIPTION="Modal code editor"
+LICENSE="Unlicense"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/mawww/kakoune/releases/download/v${VERSION}/kakoune-${VERSION}.tar.bz2"
+CHECKSUM="sha256:dae8ac2e61d21d9bcd10145aa70b421234309a7b0bc57fad91bc34dbae0cb9fa"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "ncurses"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

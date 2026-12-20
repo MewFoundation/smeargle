@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# xkeyboard-config package information
+
+NAME="xkeyboard-config"
+VERSION="2.44"
+RELEASE="1"
+DESCRIPTION="X keyboard configuration database"
+LICENSE="MIT"
+ARCH="any"
+
+# Sources
+SOURCE="https://www.x.org/releases/individual/data/xkeyboard-config/xkeyboard-config-${VERSION}.tar.xz"
+CHECKSUM="sha256:54d2c33eeebb031d48fa590c543e54c9bcbd0f00386ebc6489b2f47a0da4342a"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "meson"
+    "ninja"
+    "pkgconf"
+    "gettext"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dxorg-rules-symlinks=true"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

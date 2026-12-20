@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# openvpn package information
+
+NAME="openvpn"
+VERSION="2.6.14"
+RELEASE="1"
+DESCRIPTION="Full-featured SSL VPN daemon"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://swupdate.openvpn.org/community/releases/openvpn-${VERSION}.tar.gz"
+CHECKSUM="sha256:9eb6a6618352f9e7b771a9d38ae1631b5edfeed6d40233e243e602ddf2195e7a"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "openssl"
+    "lzo"
+    "lz4"
+    "libcap-ng"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "lzo"
+    "lz4"
+    "libcap-ng"
+    "iproute2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--disable-pkcs11"
+    "--enable-iproute2"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

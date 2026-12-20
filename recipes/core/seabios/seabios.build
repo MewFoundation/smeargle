@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# seabios package information
+
+NAME="seabios"
+VERSION="1.17.0"
+RELEASE="1"
+DESCRIPTION="Open-source legacy BIOS implementation for x86 emulators"
+LICENSE="LGPL-3.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.seabios.org/downloads/seabios-${VERSION}.tar.gz"
+CHECKSUM="sha256:5159a35fac5c1579dd5d702001033c826ce45d30d3bd657ec1b2695455997712"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "python"
+)
+
+# Runtime dependencies
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

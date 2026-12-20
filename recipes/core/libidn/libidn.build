@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libidn package information
+
+NAME="libidn"
+VERSION="1.42"
+RELEASE="1"
+DESCRIPTION="Internationalized domain names library"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/libidn/libidn-${VERSION}.tar.gz"
+CHECKSUM="sha256:d6c199dcd806e4fe279360cb4b08349a0d39560ed548ffd1ccadda8cdecb4723"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "libunistring"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libunistring"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

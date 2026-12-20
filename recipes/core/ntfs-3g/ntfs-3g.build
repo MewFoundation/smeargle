@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# ntfs-3g package information
+
+NAME="ntfs-3g"
+VERSION="2022.10.3"
+RELEASE="1"
+DESCRIPTION="NTFS filesystem utilities (ntfsprogs)"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://tuxera.com/opensource/ntfs-3g_ntfsprogs-${VERSION}.tgz"
+CHECKSUM="sha256:f20e36ee68074b845e3629e6bced4706ad053804cbaf062fbae60738f854170c"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "util-linux"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "util-linux"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--enable-ntfsprogs"
+    "--disable-ntfs-3g"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

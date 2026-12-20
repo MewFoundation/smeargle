@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# smartmontools package information
+
+NAME="smartmontools"
+VERSION="7.5"
+RELEASE="1"
+DESCRIPTION="Control and monitor storage systems using S.M.A.R.T."
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://downloads.sourceforge.net/project/smartmontools/smartmontools/${VERSION}/smartmontools-${VERSION}.tar.gz"
+CHECKSUM="sha256:690b83ca331378da9ea0d9d61008c4b22dde391387b9bbad7f29387f2595f76e"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libxpm package information
+
+NAME="libxpm"
+VERSION="3.5.17"
+RELEASE="1"
+DESCRIPTION="X PixMap image format library"
+LICENSE="X11"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.x.org/releases/individual/lib/libXpm-${VERSION}.tar.xz"
+CHECKSUM="sha256:64b31f81019e7d388c822b0b28af8d51c4622b83f1f0cb6fa3fc95e271226e43"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "make"
+    "libx11"
+    "libxext"
+    "libxt"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libx11"
+    "libxext"
+    "libxt"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

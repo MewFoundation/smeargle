@@ -1,0 +1,41 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# openresolv package information
+
+NAME="openresolv"
+VERSION="3.16.0"
+RELEASE="1"
+DESCRIPTION="Framework for managing resolv.conf"
+LICENSE="BSD-2-Clause"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/NetworkConfiguration/openresolv/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:c63a747c39eef2ea505a6c2ae1f1dad8a286053f57dbd01820f2d14362cf635f"
+
+
+# Build dependencies
+# Runtime dependencies
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

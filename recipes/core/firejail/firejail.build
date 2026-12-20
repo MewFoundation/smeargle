@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# firejail package information
+
+NAME="firejail"
+VERSION="0.9.74"
+RELEASE="1"
+DESCRIPTION="SUID sandbox program using Linux namespaces and seccomp-bpf"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/netblue30/firejail/releases/download/${VERSION}/firejail-${VERSION}.tar.xz"
+CHECKSUM="sha256:70d8b56c7f87bbf15880ecb2b246ac891e3a1eed85df1b8dd1f00903a50c8113"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--disable-apparmor"
+    "--disable-selinux"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

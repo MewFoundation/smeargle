@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# yaml-cpp package information
+
+NAME="yaml-cpp"
+VERSION="0.8.0"
+RELEASE="1"
+DESCRIPTION="YAML parser and emitter in C++"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/jbeder/yaml-cpp/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "make"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DBUILD_TESTING=OFF"
+    "-DYAML_CPP_BUILD_TESTS=OFF"
+    "-DYAML_CPP_BUILD_TOOLS=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libxkbcommon package information
+
+NAME="libxkbcommon"
+VERSION="1.7.0"
+RELEASE="1"
+DESCRIPTION="Keyboard handling library for X11 and Wayland"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://xkbcommon.org/download/libxkbcommon-${VERSION}.tar.xz"
+CHECKSUM="sha256:65782f0a10a4b455af9c6baab7040e2f537520caa2ec2092805cdfd36863b247"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "meson"
+    "ninja"
+    "pkgconf"
+    "xkeyboard-config"
+    "wayland"
+    "libxcb"
+    "xorgproto"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "xkeyboard-config"
+    "wayland"
+    "libxcb"
+    "xorgproto"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Denable-x11=true"
+    "-Denable-wayland=true"
+    "-Denable-docs=false"
+    "-Dxkb-config-root=/usr/share/X11/xkb"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

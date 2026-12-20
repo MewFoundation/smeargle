@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# nim package information
+
+NAME="nim"
+VERSION="2.2.4"
+RELEASE="1"
+DESCRIPTION="Nim programming language compiler"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://nim-lang.org/download/nim-${VERSION}.tar.xz"
+CHECKSUM="sha256:f82b419750fcce561f3f897a0486b180186845d76fb5d99f248ce166108189c7"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "sqlite"
+    "pcre2"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

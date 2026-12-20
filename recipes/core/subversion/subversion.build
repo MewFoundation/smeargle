@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# subversion package information
+
+NAME="subversion"
+VERSION="1.14.5"
+RELEASE="1"
+DESCRIPTION="Apache Subversion version control system"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://archive.apache.org/dist/subversion/subversion-${VERSION}.tar.bz2"
+CHECKSUM="sha256:e78a29e7766b8b7b354497d08f71a55641abc53675ce1875584781aae35644a1"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "apr"
+    "apr-util"
+    "sqlite"
+    "zlib"
+    "lz4"
+    "utf8proc"
+    "expat"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--with-apr=/usr"
+    "--with-apr-util=/usr"
+    "--with-sqlite=/usr"
+    "--with-lz4=/usr"
+    "--with-utf8proc=/usr"
+    "--without-serf"
+    "--without-apxs"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

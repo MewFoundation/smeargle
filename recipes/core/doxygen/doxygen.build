@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# doxygen package information
+
+NAME="doxygen"
+VERSION="1.13.2"
+RELEASE="1"
+DESCRIPTION="Documentation generator for source code"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/doxygen/doxygen/releases/download/Release_1_13_2/doxygen-${VERSION}.src.tar.gz"
+CHECKSUM="sha256:3a25e3386c26ea5494c784e946327225debfbc5dbfa8b13549010a315aace66d"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "flex"
+    "bison"
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "sqlite"
+    "libxml2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-Dbuild_doc=OFF"
+    "-Duse_sqlite3=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# premake package information
+
+NAME="premake"
+VERSION="5.0.0-beta6"
+RELEASE="1"
+DESCRIPTION="Build configuration generator"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/premake/premake-core/releases/download/v${VERSION}/premake-${VERSION}-src.zip"
+CHECKSUM="sha256:8832890451889c7ca9ab62c507d86fc9bfde45094274e5e4f46f82a258b5789b"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

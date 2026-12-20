@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# alsa-lib package information
+
+NAME="alsa-lib"
+VERSION="1.2.14"
+RELEASE="1"
+DESCRIPTION="ALSA userspace audio library"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.alsa-project.org/files/pub/lib/alsa-lib-${VERSION}.tar.bz2"
+CHECKSUM="sha256:be9c88a0b3604367dd74167a2b754a35e142f670292ae47a2fdef27a2ee97a32"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--disable-python"
+    "--with-udev-rules-dir=/lib/udev/rules.d"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

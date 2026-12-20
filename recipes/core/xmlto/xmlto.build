@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# xmlto package information
+
+NAME="xmlto"
+VERSION="0.0.28"
+RELEASE="1"
+DESCRIPTION="Convert XML documents to other formats"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="http://deb.debian.org/debian/pool/main/x/xmlto/xmlto_${VERSION}.orig.tar.bz2"
+CHECKSUM="sha256:1130df3a7957eb9f6f0d29e4aa1c75732a7dfb6d639be013859b5c7ec5421276"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libxslt"
+    "libxml2"
+    "bash"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

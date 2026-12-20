@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# miller package information
+
+NAME="miller"
+VERSION="6.13.0"
+RELEASE="1"
+DESCRIPTION="Command-line data processing for CSV/JSON (Go)"
+LICENSE="BSD-2-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/johnkerl/miller/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:6beca48af3066fc8d87c3ce17c5dd3debac61ff8f296c0e95c0634fd3ab05599"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "go"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

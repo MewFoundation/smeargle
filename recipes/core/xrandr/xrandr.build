@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# xrandr package information
+
+NAME="xrandr"
+VERSION="1.5.3"
+RELEASE="1"
+DESCRIPTION="Command line interface to the X RandR extension"
+LICENSE="X11"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.x.org/releases/individual/app/xrandr-${VERSION}.tar.xz"
+CHECKSUM="sha256:f8dd7566adb74147fab9964680b6bbadee87cf406a7fcff51718a5e6949b841c"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "make"
+    "libx11"
+    "libxrandr"
+    "libxrender"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libx11"
+    "libxrandr"
+    "libxrender"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

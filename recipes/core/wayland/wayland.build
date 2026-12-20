@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# wayland package information
+
+NAME="wayland"
+VERSION="1.23.1"
+RELEASE="1"
+DESCRIPTION="Wayland display server protocol and libraries"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://gitlab.freedesktop.org/wayland/wayland/-/releases/${VERSION}/downloads/wayland-${VERSION}.tar.xz"
+CHECKSUM="sha256:864fb2a8399e2d0ec39d56e9d9b753c093775beadc6022ce81f441929a81e5ed"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "meson"
+    "ninja"
+    "pkgconf"
+    "libffi"
+    "expat"
+    "libxml2"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libffi"
+    "expat"
+    "libxml2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Ddocumentation=false"
+    "-Dtests=false"
+    "-Dlibraries=true"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

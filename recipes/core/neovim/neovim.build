@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# neovim package information
+
+NAME="neovim"
+VERSION="0.11.3"
+RELEASE="1"
+DESCRIPTION="Hyperextensible Vim-based text editor"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/neovim/neovim/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:7f1ce3cc9fe6c93337e22a4bc16bee71e041218cc9177078bd288c4a435dbef0"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gettext"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libuv"
+    "luajit"
+    "libluv"
+    "msgpack-c"
+    "unibilium"
+    "utf8proc"
+    "tree-sitter"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DCMAKE_BUILD_TYPE=Release"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

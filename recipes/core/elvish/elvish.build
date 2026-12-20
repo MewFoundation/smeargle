@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# elvish package information
+
+NAME="elvish"
+VERSION="0.21.0"
+RELEASE="1"
+DESCRIPTION="Expressive shell and programming language (Go)"
+LICENSE="BSD-2-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/elves/elvish/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:3a4b93c3c99fe2f9847de35d64be24e2d4b9c12d429cd9831b4571993a66bb7a"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "go"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

@@ -1,0 +1,118 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# gtk4 package information
+
+NAME="gtk4"
+VERSION="4.18.6"
+RELEASE="1"
+DESCRIPTION="GTK 4 graphical user interface toolkit"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.gnome.org/sources/gtk/4.18/gtk-${VERSION}.tar.xz"
+CHECKSUM="sha256:e1817c650ddc3261f9a8345b3b22a26a5d80af154630dedc03cc7becefffd0fa"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "meson"
+    "ninja"
+    "pkgconf"
+    "glib"
+    "cairo"
+    "pango"
+    "gdk-pixbuf"
+    "graphene"
+    "at-spi2-core"
+    "libepoxy"
+    "libdrm"
+    "wayland"
+    "wayland-protocols"
+    "libxkbcommon"
+    "xkeyboard-config"
+    "libx11"
+    "libxext"
+    "libxfixes"
+    "libxrandr"
+    "libxcursor"
+    "libxdamage"
+    "libxcomposite"
+    "libxi"
+    "fontconfig"
+    "freetype"
+    "harfbuzz"
+    "fribidi"
+    "libpng"
+    "libjpeg-turbo"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "glib"
+    "cairo"
+    "pango"
+    "gdk-pixbuf"
+    "graphene"
+    "at-spi2-core"
+    "libepoxy"
+    "libdrm"
+    "wayland"
+    "wayland-protocols"
+    "libxkbcommon"
+    "xkeyboard-config"
+    "libx11"
+    "libxext"
+    "libxfixes"
+    "libxrandr"
+    "libxcursor"
+    "libxdamage"
+    "libxcomposite"
+    "libxi"
+    "fontconfig"
+    "freetype"
+    "harfbuzz"
+    "fribidi"
+    "libpng"
+    "libjpeg-turbo"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dx11-backend=true"
+    "-Dwayland-backend=true"
+    "-Dbroadway-backend=false"
+    "-Dvulkan=disabled"
+    "-Dmedia-gstreamer=disabled"
+    "-Dintrospection=disabled"
+    "-Ddocumentation=false"
+    "-Dman-pages=false"
+    "-Dbuild-tests=false"
+    "-Dbuild-demos=false"
+    "-Dbuild-examples=false"
+    "-Dcloudproviders=disabled"
+    "-Dtracker=disabled"
+    "-Dcolord=disabled"
+    "-Dprint-cups=disabled"
+    "-Dsysprof=disabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

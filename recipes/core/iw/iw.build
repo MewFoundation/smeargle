@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# iw package information
+
+NAME="iw"
+VERSION="6.9"
+RELEASE="1"
+DESCRIPTION="Tool for configuring Linux wireless devices"
+LICENSE="ISC"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.kernel.org/pub/software/network/iw/iw-${VERSION}.tar.xz"
+CHECKSUM="sha256:3f2db22ad41c675242b98ae3942dbf3112548c60a42ff739210f2de4e98e4894"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "libnl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libnl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "PREFIX=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

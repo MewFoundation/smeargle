@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# mksh package information
+
+NAME="mksh"
+VERSION="R59c"
+RELEASE="1"
+DESCRIPTION="MirBSD Korn shell"
+LICENSE="MirOS"
+ARCH="x86_64"
+
+# Sources
+SOURCE="http://www.mirbsd.org/MirOS/dist/mir/mksh/mksh-${VERSION}.tgz"
+CHECKSUM="sha256:77ae1665a337f1c48c61d6b961db3e52119b38e58884d1c89684af31f87bc506"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

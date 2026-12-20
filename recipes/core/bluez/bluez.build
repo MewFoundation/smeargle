@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# bluez package information
+
+NAME="bluez"
+VERSION="5.82"
+RELEASE="1"
+DESCRIPTION="Bluetooth protocol stack for Linux"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.kernel.org/pub/linux/bluetooth/bluez-${VERSION}.tar.xz"
+CHECKSUM="sha256:0739fa608a837967ee6d5572b43fb89946a938d1c6c26127158aaefd743a790b"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "dbus"
+    "glib"
+    "readline"
+    "libcap"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "dbus"
+    "glib"
+    "readline"
+    "libcap"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--disable-systemd"
+    "--disable-udev"
+    "--disable-cups"
+    "--disable-obex"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

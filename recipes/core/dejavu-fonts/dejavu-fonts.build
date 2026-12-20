@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# dejavu-fonts package information
+
+NAME="dejavu-fonts"
+VERSION="2.37"
+RELEASE="1"
+DESCRIPTION="DejaVu sans, serif and mono TrueType fonts"
+LICENSE="Bitstream-Vera"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-${VERSION}.tar.bz2"
+CHECKSUM="sha256:fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

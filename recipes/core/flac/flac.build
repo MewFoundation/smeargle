@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# flac package information
+
+NAME="flac"
+VERSION="1.5.0"
+RELEASE="1"
+DESCRIPTION="Free Lossless Audio Codec library and tools"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://downloads.xiph.org/releases/flac/flac-${VERSION}.tar.xz"
+CHECKSUM="sha256:f2c1c76592a82ffff8413ba3c4a1299b6c7ab06c734dee03fd88630485c2b920"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "make"
+    "libogg"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libogg"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--disable-doxygen-docs"
+    "--disable-oggtest"
+    "--with-ogg"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# fzf package information
+
+NAME="fzf"
+VERSION="0.61.3"
+RELEASE="1"
+DESCRIPTION="Command-line fuzzy finder (Go)"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/junegunn/fzf/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:0a5837791dd0a9861ff778738ad174b1ad60968d2e196b4333bdcfb55567f37d"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "go"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

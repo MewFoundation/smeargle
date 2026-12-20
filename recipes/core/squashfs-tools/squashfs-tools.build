@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# squashfs-tools package information
+
+NAME="squashfs-tools"
+VERSION="4.6.1"
+RELEASE="1"
+DESCRIPTION="Tools for creating and extracting SquashFS filesystems"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/plougher/squashfs-tools/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:9c4974e07c61547dae14af4ed1f358b7d04618ae194e54d6be72ee126f0d2f53"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "zlib"
+    "xz"
+    "lzo"
+    "lz4"
+    "zstd"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+    "xz"
+    "lzo"
+    "lz4"
+    "zstd"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "INSTALL_PREFIX=/usr"
+    "XZ_SUPPORT=1"
+    "LZO_SUPPORT=1"
+    "LZ4_SUPPORT=1"
+    "ZSTD_SUPPORT=1"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

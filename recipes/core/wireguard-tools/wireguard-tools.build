@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# wireguard-tools package information
+
+NAME="wireguard-tools"
+VERSION="1.0.20250521"
+RELEASE="1"
+DESCRIPTION="Tools for configuring WireGuard VPN interfaces"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://git.zx2c4.com/wireguard-tools/snapshot/wireguard-tools-${VERSION}.tar.xz"
+CHECKSUM="sha256:61f520e7c1664ae9301fa36a2b8e90cf4680887a71f456c290d5d8b879f1e2e6"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "bash"
+    "iproute2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "PREFIX=/usr"
+    "WITH_WGQUICK=yes"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

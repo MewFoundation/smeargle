@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# mtr package information
+
+NAME="mtr"
+VERSION="0.95"
+RELEASE="1"
+DESCRIPTION="Network diagnostic tool combining traceroute and ping"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.bitwizard.nl/mtr/files/mtr-${VERSION}.tar.gz"
+CHECKSUM="sha256:cead6802a1cd2a97d5fdf5e850bf6de4349a7a9d0f463ff715a1ed4555b64a41"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "ncurses"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "ncurses"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

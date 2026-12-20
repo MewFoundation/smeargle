@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# bridge-utils package information
+
+NAME="bridge-utils"
+VERSION="1.7.1"
+RELEASE="1"
+DESCRIPTION="Utilities for configuring the Linux Ethernet bridge"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.kernel.org/pub/linux/utils/net/bridge-utils/bridge-utils-${VERSION}.tar.xz"
+CHECKSUM="sha256:a61d8be4f1a1405c60c8ef38d544f0c18c05b33b9b07e5b4b31033536165e60e"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

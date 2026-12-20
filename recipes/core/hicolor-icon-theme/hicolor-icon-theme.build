@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# hicolor-icon-theme package information
+
+NAME="hicolor-icon-theme"
+VERSION="0.18"
+RELEASE="1"
+DESCRIPTION="Fallback icon theme for desktop applications"
+LICENSE="GPL-2.0-or-later"
+ARCH="any"
+
+# Sources
+SOURCE="https://icon-theme.freedesktop.org/releases/hicolor-icon-theme-${VERSION}.tar.xz"
+CHECKSUM="sha256:db0e50a80aa3bf64bb45cbca5cf9f75efd9348cf2ac690b907435238c3cf81d7"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "make"
+)
+
+# Runtime dependencies
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

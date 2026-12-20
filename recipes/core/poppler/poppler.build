@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# poppler package information
+
+NAME="poppler"
+VERSION="25.02.0"
+RELEASE="1"
+DESCRIPTION="PDF rendering library based on xpdf"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://poppler.freedesktop.org/poppler-${VERSION}.tar.xz"
+CHECKSUM="sha256:21234cb2a9647d73c752ce4031e65a79d11a511a835f2798284c2497b8701dee"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "cmake"
+    "ninja"
+    "pkgconf"
+    "glib"
+    "cairo"
+    "fontconfig"
+    "freetype"
+    "libpng"
+    "libjpeg-turbo"
+    "libtiff"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "glib"
+    "cairo"
+    "fontconfig"
+    "freetype"
+    "libpng"
+    "libjpeg-turbo"
+    "libtiff"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DENABLE_QT5=OFF"
+    "-DENABLE_QT6=OFF"
+    "-DENABLE_GOBJECT_INTROSPECTION=OFF"
+    "-DENABLE_LCMS=OFF"
+    "-DENABLE_NSS3=OFF"
+    "-DENABLE_GPGME=OFF"
+    "-DENABLE_BOOST=OFF"
+    "-DENABLE_LIBCURL=OFF"
+    "-DENABLE_LIBOPENJPEG=none"
+    "-DBUILD_GTK_TESTS=OFF"
+    "-DBUILD_QT5_TESTS=OFF"
+    "-DBUILD_QT6_TESTS=OFF"
+    "-DBUILD_CPP_TESTS=OFF"
+    "-DENABLE_UNSTABLE_API_ABI_HEADERS=ON"
+    "-DWITH_Cairo=ON"
+    "-DWITH_FontConfiguration=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

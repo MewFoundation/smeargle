@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# ethtool package information
+
+NAME="ethtool"
+VERSION="6.11"
+RELEASE="1"
+DESCRIPTION="Display or change Ethernet device settings"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.kernel.org/pub/software/network/ethtool/ethtool-${VERSION}.tar.xz"
+CHECKSUM="sha256:8d91f5c72ae3f25b7e88d4781279dcb320f71e30058914370b1c574c96b31202"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "libmnl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libmnl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

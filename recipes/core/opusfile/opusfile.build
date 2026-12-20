@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# opusfile package information
+
+NAME="opusfile"
+VERSION="0.12"
+RELEASE="1"
+DESCRIPTION="Library for decoding and seeking in .opus files"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://downloads.xiph.org/releases/opus/opusfile-${VERSION}.tar.gz"
+CHECKSUM="sha256:118d8601c12dd6a44f52423e68ca9083cc9f2bfe72da7a8c1acb22a80ae3550b"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "make"
+    "libogg"
+    "opus"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libogg"
+    "opus"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--disable-http"
+    "--disable-examples"
+    "--disable-doc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

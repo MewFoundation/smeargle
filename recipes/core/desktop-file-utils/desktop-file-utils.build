@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# desktop-file-utils package information
+
+NAME="desktop-file-utils"
+VERSION="0.28"
+RELEASE="1"
+DESCRIPTION="Utilities for manipulating desktop entry files"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-utils-${VERSION}.tar.xz"
+CHECKSUM="sha256:4401d4e231d842c2de8242395a74a395ca468cd96f5f610d822df33594898a70"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "glib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "glib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

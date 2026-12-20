@@ -1,0 +1,63 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libical package information
+
+NAME="libical"
+VERSION="3.0.20"
+RELEASE="1"
+DESCRIPTION="iCalendar protocol implementation library"
+LICENSE="LGPL-2.1-or-later OR MPL-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/libical/libical/releases/download/v${VERSION}/libical-${VERSION}.tar.gz"
+CHECKSUM="sha256:e73de92f5a6ce84c1b00306446b290a2b08cdf0a80988eca0a2c9d5c3510b4c2"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "make"
+    "pkgconf"
+    "icu"
+    "libxml2"
+    "glib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "icu"
+    "libxml2"
+    "glib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DBUILD_TESTING=OFF"
+    "-DICAL_GLIB_VAPI=OFF"
+    "-DICAL_BUILD_DOCS=OFF"
+    "-DLIBICAL_BUILD_TESTING=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

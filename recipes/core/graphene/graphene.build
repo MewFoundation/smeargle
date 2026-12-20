@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# graphene package information
+
+NAME="graphene"
+VERSION="1.10.8"
+RELEASE="1"
+DESCRIPTION="Thin layer of types for graphic libraries"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/ebassi/graphene/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:922dc109d2dc5dc56617a29bd716c79dd84db31721a8493a13a5f79109a4a4ed"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "glib"
+    "gobject-introspection"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "glib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dtests=false"
+    "-Dinstalled_tests=false"
+    "-Dintrospection=enabled"
+    "-Dgobject_types=true"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

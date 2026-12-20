@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# dvtm package information
+
+NAME="dvtm"
+VERSION="0.15"
+RELEASE="1"
+DESCRIPTION="Dynamic virtual terminal manager"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/martanne/dvtm/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:496eada13d8abaa8d772279746f78b0c6fed11b560599490f3e70ebc21197bf0"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "ncurses"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

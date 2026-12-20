@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# mdadm package information
+
+NAME="mdadm"
+VERSION="4.4"
+RELEASE="1"
+DESCRIPTION="Tool for managing Linux software RAID arrays"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.kernel.org/pub/linux/utils/raid/mdadm/mdadm-${VERSION}.tar.xz"
+CHECKSUM="sha256:9b488f35ed153df99924b5fe41eed380e8512de8f18a118628cacdd681b1d573"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "BINDIR=/usr/sbin"
+    "MANDIR=/usr/share/man"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

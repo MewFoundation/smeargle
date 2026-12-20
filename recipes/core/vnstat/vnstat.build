@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# vnstat package information
+
+NAME="vnstat"
+VERSION="2.13"
+RELEASE="1"
+DESCRIPTION="Console-based network traffic monitor"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://humdi.net/vnstat/vnstat-${VERSION}.tar.gz"
+CHECKSUM="sha256:c9fe19312d1ec3ddfbc4672aa951cf9e61ca98dc14cad3d3565f7d9803a6b187"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "sqlite"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "sqlite"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

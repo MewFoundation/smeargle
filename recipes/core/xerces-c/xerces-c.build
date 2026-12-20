@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# xerces-c package information
+
+NAME="xerces-c"
+VERSION="3.3.0"
+RELEASE="1"
+DESCRIPTION="Validating XML parser library in C++"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://archive.apache.org/dist/xerces/c/3/sources/xerces-c-${VERSION}.tar.xz"
+CHECKSUM="sha256:a83e12af82dc4fea09c592979fdbb6f206eeaa968562d7d18a0a4dd032c51267"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "make"
+    "pkgconf"
+    "icu"
+    "curl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "icu"
+    "curl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DBUILD_TESTING=OFF"
+    "-Dtranscoder=icu"
+    "-Dnetwork-accessor=curl"
+    "-Dmessage-loader=inmemory"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

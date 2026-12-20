@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# gobject-introspection package information
+
+NAME="gobject-introspection"
+VERSION="1.82.0"
+RELEASE="1"
+DESCRIPTION="GObject introspection middleware layer"
+LICENSE="LGPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.gnome.org/sources/gobject-introspection/1.82/gobject-introspection-${VERSION}.tar.xz"
+CHECKSUM="sha256:0f5a4c1908424bf26bc41e9361168c363685080fbdb87a196c891c8401ca2f09"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "glib"
+    "python"
+    "cairo"
+    "flex"
+    "bison"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "glib"
+    "python"
+    "cairo"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Ddoctool=disabled"
+    "-Dgtk_doc=false"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

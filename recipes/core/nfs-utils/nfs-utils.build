@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# nfs-utils package information
+
+NAME="nfs-utils"
+VERSION="2.8.3"
+RELEASE="1"
+DESCRIPTION="Utilities for NFS client and server"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.kernel.org/pub/linux/utils/nfs-utils/${VERSION}/nfs-utils-${VERSION}.tar.xz"
+CHECKSUM="sha256:11e7c5847a8423a72931c865bd9296e7fd56ff270a795a849183900961711725"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "libtirpc"
+    "libevent"
+    "sqlite"
+    "util-linux"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libtirpc"
+    "rpcbind"
+    "libevent"
+    "sqlite"
+    "util-linux"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--disable-gss"
+    "--without-tcp-wrappers"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

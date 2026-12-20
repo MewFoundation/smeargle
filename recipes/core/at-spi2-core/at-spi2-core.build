@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# at-spi2-core package information
+
+NAME="at-spi2-core"
+VERSION="2.54.0"
+RELEASE="1"
+DESCRIPTION="Assistive Technology Service Provider Interface core"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.gnome.org/sources/at-spi2-core/2.54/at-spi2-core-${VERSION}.tar.xz"
+CHECKSUM="sha256:d7eee7e75beddcc272cedc2b60535600f3aae6e481589ebc667afc437c0a6079"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "glib"
+    "dbus"
+    "libxml2"
+    "python"
+    "gobject-introspection"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "glib"
+    "dbus"
+    "libxml2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dintrospection=enabled"
+    "-Ddocs=false"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

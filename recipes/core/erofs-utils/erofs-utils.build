@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# erofs-utils package information
+
+NAME="erofs-utils"
+VERSION="1.8.6"
+RELEASE="1"
+DESCRIPTION="Utilities for managing EROFS filesystems"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://git.kernel.org/pub/scm/linux/kernel/git/xiang/erofs-utils.git/snapshot/erofs-utils-${VERSION}.tar.gz"
+CHECKSUM="sha256:5b221dc3fd6d151425b30534ede46fb7a90dc233a8659cba0372796b0a066547"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "autoconf"
+    "automake"
+    "pkgconf"
+    "lz4"
+    "zlib"
+    "util-linux"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "lz4"
+    "zlib"
+    "util-linux"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--disable-fuse"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

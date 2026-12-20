@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# gdk-pixbuf package information
+
+NAME="gdk-pixbuf"
+VERSION="2.42.12"
+RELEASE="1"
+DESCRIPTION="Image loading and pixel buffer manipulation library"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.gnome.org/sources/gdk-pixbuf/2.42/gdk-pixbuf-${VERSION}.tar.xz"
+CHECKSUM="sha256:b9505b3445b9a7e48ced34760c3bcb73e966df3ac94c95a148cb669ab748e3c7"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "glib"
+    "libpng"
+    "libjpeg-turbo"
+    "libtiff"
+    "shared-mime-info"
+    "gobject-introspection"
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "glib"
+    "libpng"
+    "libjpeg-turbo"
+    "libtiff"
+    "shared-mime-info"
+    "gobject-introspection"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dtests=false"
+    "-Dinstalled_tests=false"
+    "-Dintrospection=enabled"
+    "-Ddocumentation=false"
+    "-Dman=false"
+    "-Dglycin=disabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

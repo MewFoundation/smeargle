@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# pangomm package information
+
+NAME="pangomm"
+VERSION="2.52.0"
+RELEASE="1"
+DESCRIPTION="C++ interface for pango"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.gnome.org/sources/pangomm/2.52/pangomm-${VERSION}.tar.xz"
+CHECKSUM="sha256:34a134126a6484ff12f774358c36ecc44d0e9df094e1b83796d9774bb7d24947"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "pango"
+    "glibmm"
+    "cairomm"
+    "mm-common"
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "pango"
+    "glibmm"
+    "cairomm"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dbuild-documentation=false"
+    "-Dbuild-examples=false"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

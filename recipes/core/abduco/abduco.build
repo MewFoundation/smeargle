@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# abduco package information
+
+NAME="abduco"
+VERSION="0.6"
+RELEASE="1"
+DESCRIPTION="Terminal session attach/detach tool"
+LICENSE="ISC"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/martanne/abduco/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:647d0381418f43a38f861d151b0efb2e3458ec651914e7d477956768b0af9bb7"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

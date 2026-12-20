@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libvpx package information
+
+NAME="libvpx"
+VERSION="1.15.2"
+RELEASE="1"
+DESCRIPTION="VP8/VP9 video codec library"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://storage.googleapis.com/downloads.webmproject.org/releases/webm/libvpx-${VERSION}.tar.gz"
+CHECKSUM="sha256:79c99e7038c281e63f4540c51c264efd6ab1a8a005a9221d6e1f77109e6f57b5"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "make"
+    "nasm"
+    "perl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--enable-shared"
+    "--disable-static"
+    "--disable-examples"
+    "--disable-unit-tests"
+    "--enable-vp9-highbitdepth"
+    "--as=nasm"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

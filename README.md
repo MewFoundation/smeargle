@@ -6,7 +6,7 @@ The **Smeargle** repo houses all of the package **mewos** supports. As mewOS is 
 ## Layout
 
 - `recipes/core/<name>/<name>.build` — package recipes for the core system
-  (173 packages). Each recipe is a shell file defining `NAME`, `VERSION`,
+  (373 packages). Each recipe is a shell file defining `NAME`, `VERSION`,
   `RELEASE`, `DESCRIPTION`, `LICENSE`, `ARCH`, `SOURCE` and `CHECKSUM`
   (`sha256:...`), optional `BUILD_DEPENDS` / `DEPENDS` / `CONFIGURE_FLAGS`
   arrays, and `prepare()`, `build()`, `check()` and `package()` functions

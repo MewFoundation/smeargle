@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# gsettings-desktop-schemas package information
+
+NAME="gsettings-desktop-schemas"
+VERSION="47.1"
+RELEASE="1"
+DESCRIPTION="Shared GSettings schemas for the desktop"
+LICENSE="LGPL-2.1-or-later"
+ARCH="any"
+
+# Sources
+SOURCE="https://download.gnome.org/sources/gsettings-desktop-schemas/47/gsettings-desktop-schemas-${VERSION}.tar.xz"
+CHECKSUM="sha256:a60204d9c9c0a1b264d6d0d134a38340ba5fc6076a34b84da945d8bfcc7a2815"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "meson"
+    "ninja"
+    "pkgconf"
+    "glib"
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

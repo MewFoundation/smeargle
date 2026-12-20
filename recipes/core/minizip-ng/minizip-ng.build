@@ -1,0 +1,71 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# minizip-ng package information
+
+NAME="minizip-ng"
+VERSION="4.0.10"
+RELEASE="1"
+DESCRIPTION="Zip manipulation library"
+LICENSE="Zlib"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/zlib-ng/minizip-ng/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:c362e35ee973fa7be58cc5e38a4a6c23cc8f7e652555daf4f115a9eb2d3a6be7"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "make"
+    "pkgconf"
+    "zlib"
+    "bzip2"
+    "xz"
+    "zstd"
+    "openssl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+    "bzip2"
+    "xz"
+    "zstd"
+    "openssl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DBUILD_TESTING=OFF"
+    "-DMZ_COMPAT=ON"
+    "-DMZ_ZLIB=ON"
+    "-DMZ_BZIP2=ON"
+    "-DMZ_LZMA=ON"
+    "-DMZ_ZSTD=ON"
+    "-DMZ_OPENSSL=ON"
+    "-DMZ_SIGNING=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

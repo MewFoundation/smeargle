@@ -1,0 +1,69 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libsndfile package information
+
+NAME="libsndfile"
+VERSION="1.2.2"
+RELEASE="1"
+DESCRIPTION="Library for reading and writing sampled sound files"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/libsndfile/libsndfile/releases/download/${VERSION}/libsndfile-${VERSION}.tar.xz"
+CHECKSUM="sha256:3799ca9924d3125038880367bf1468e53a1b7e3686a934f098b7e1d286cdb80e"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "cmake"
+    "ninja"
+    "pkgconf"
+    "libogg"
+    "libvorbis"
+    "flac"
+    "opus"
+    "lame"
+    "mpg123"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libogg"
+    "libvorbis"
+    "flac"
+    "opus"
+    "lame"
+    "mpg123"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DBUILD_PROGRAMS=ON"
+    "-DBUILD_EXAMPLES=OFF"
+    "-DBUILD_TESTING=OFF"
+    "-DENABLE_EXTERNAL_LIBS=ON"
+    "-DENABLE_MPEG=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

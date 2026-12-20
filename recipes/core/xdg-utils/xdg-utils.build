@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# xdg-utils package information
+
+NAME="xdg-utils"
+VERSION="1.2.1"
+RELEASE="1"
+DESCRIPTION="Desktop integration utilities"
+LICENSE="MIT"
+ARCH="any"
+
+# Sources
+SOURCE="https://gitlab.freedesktop.org/xdg/xdg-utils/-/archive/v${VERSION}/xdg-utils-v${VERSION}.tar.gz"
+CHECKSUM="sha256:f6b648c064464c2636884c05746e80428110a576f8daacf46ef2e554dcfdae75"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "bash"
+    "shared-mime-info"
+    "desktop-file-utils"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

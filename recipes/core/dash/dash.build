@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# dash package information
+
+NAME="dash"
+VERSION="0.5.12"
+RELEASE="1"
+DESCRIPTION="POSIX-compliant shell"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="http://gondor.apana.org.au/~herbert/dash/files/dash-${VERSION}.tar.gz"
+CHECKSUM="sha256:6a474ac46e8b0b32916c4c60df694c82058d3297d8b385b74508030ca4a8f28a"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "ncurses"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--with-libedit=no"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# alsa-utils package information
+
+NAME="alsa-utils"
+VERSION="1.2.14"
+RELEASE="1"
+DESCRIPTION="ALSA audio utilities (alsamixer, aplay, amixer)"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.alsa-project.org/files/pub/utils/alsa-utils-${VERSION}.tar.bz2"
+CHECKSUM="sha256:0794c74d33fed943e7c50609c13089e409312b6c403d6ae8984fc429c0960741"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "make"
+    "alsa-lib"
+    "ncurses"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "alsa-lib"
+    "ncurses"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-alsaconf"
+    "--disable-xmlto"
+    "--with-curses=ncursesw"
+    "--with-udev-rules-dir=/lib/udev/rules.d"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

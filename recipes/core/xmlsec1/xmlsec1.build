@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# xmlsec1 package information
+
+NAME="xmlsec1"
+VERSION="1.3.7"
+RELEASE="1"
+DESCRIPTION="XML Security Library implementing XML signature and encryption"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/lsh123/xmlsec/releases/download/${VERSION}/xmlsec1-${VERSION}.tar.gz"
+CHECKSUM="sha256:d82e93b69b8aa205a616b62917a269322bf63a3eaafb3775014e61752b2013ea"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "libxml2"
+    "libxslt"
+    "openssl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libxml2"
+    "libxslt"
+    "openssl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--with-openssl"
+    "--without-gcrypt"
+    "--without-gnutls"
+    "--without-nss"
+    "--disable-docs"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

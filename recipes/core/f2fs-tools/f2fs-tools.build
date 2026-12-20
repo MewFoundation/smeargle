@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# f2fs-tools package information
+
+NAME="f2fs-tools"
+VERSION="1.8.0"
+RELEASE="1"
+DESCRIPTION="Utilities for managing F2FS filesystems"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://git.kernel.org/pub/scm/linux/kernel/git/jaegeuk/f2fs-tools.git/snapshot/f2fs-tools-${VERSION}.tar.gz"
+CHECKSUM="sha256:d4dbecf55560c548bf0758c9f641d1beec1e960b38cbbc19951195d5144d39ae"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "autoconf"
+    "automake"
+    "pkgconf"
+    "util-linux"
+    "lz4"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "util-linux"
+    "lz4"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

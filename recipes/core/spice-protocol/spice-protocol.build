@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# spice-protocol package information
+
+NAME="spice-protocol"
+VERSION="0.14.5"
+RELEASE="1"
+DESCRIPTION="SPICE protocol headers"
+LICENSE="BSD-3-Clause"
+ARCH="any"
+
+# Sources
+SOURCE="https://www.spice-space.org/download/releases/spice-protocol-${VERSION}.tar.xz"
+CHECKSUM="sha256:baf58449f6e89d19f475899ad5fb9196fdc46c03cc53233f4e39cf2978f9cff7"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "meson"
+    "ninja"
+    "pkgconf"
+)
+
+# Runtime dependencies
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

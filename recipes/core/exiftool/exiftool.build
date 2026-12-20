@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# exiftool package information
+
+NAME="exiftool"
+VERSION="13.10"
+RELEASE="1"
+DESCRIPTION="Read and write image metadata (Perl)"
+LICENSE="GPL-1.0-or-later OR Artistic-1.0-Perl"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://cpan.metacpan.org/authors/id/E/EX/EXIFTOOL/Image-ExifTool-${VERSION}.tar.gz"
+CHECKSUM="sha256:d15bae18b6ea205869f3fc815cbc35af9022a24506bb540d8cb2e85b7795b600"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "perl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "perl"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

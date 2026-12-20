@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# slang package information
+
+NAME="slang"
+VERSION="2.3.3"
+RELEASE="1"
+DESCRIPTION="S-Lang scripting language and terminal library"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.jedsoft.org/releases/slang/slang-${VERSION}.tar.bz2"
+CHECKSUM="sha256:f9145054ae131973c61208ea82486d5dd10e3c5cdad23b7c4a0617743c8f5a18"
+
+
+# Build dependencies
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "ncurses"
+    "pcre2"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--with-readline=gnu"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

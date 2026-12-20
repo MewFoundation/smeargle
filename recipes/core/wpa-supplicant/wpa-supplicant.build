@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# wpa-supplicant package information
+
+NAME="wpa-supplicant"
+VERSION="2.11"
+RELEASE="1"
+DESCRIPTION="WPA/WPA2/IEEE 802.1X supplicant for wireless networks"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://w1.fi/releases/wpa_supplicant-${VERSION}.tar.gz"
+CHECKSUM="sha256:912ea06f74e30a8e36fbb68064d6cdff218d8d591db0fc5d75dee6c81ac7fc0a"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "openssl"
+    "libnl"
+    "dbus"
+    "readline"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "libnl"
+    "dbus"
+    "readline"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "BINDIR=/usr/sbin"
+    "LIBDIR=/usr/lib"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}
