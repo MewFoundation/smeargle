@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# bzip3 package information
+
+NAME="bzip3"
+VERSION="1.5.3"
+RELEASE="1"
+DESCRIPTION="A better, faster and stronger spiritual successor to BZip2"
+LICENSE="LGPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/kspalaiologos/bzip3/releases/download/${VERSION}/bzip3-${VERSION}.tar.gz"
+CHECKSUM="sha256:c48823353084df2a5a0dba44fd5295abd078e40b49f09700d08af4d9b1e31d67"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
