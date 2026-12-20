@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libpng package information
+
+NAME="libpng"
+VERSION="1.6.59"
+RELEASE="1"
+DESCRIPTION="A library for reading and writing PNG image files"
+LICENSE="libpng-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.sourceforge.net/libpng/libpng-${VERSION}.tar.xz"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
