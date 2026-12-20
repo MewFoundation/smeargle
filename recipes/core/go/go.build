@@ -1,0 +1,66 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# go package information
+
+NAME="go"
+VERSION="1.27.5"
+RELEASE="1"
+DESCRIPTION="The Go programming language"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://go.dev/dl/go${VERSION}.src.tar.gz"
+CHECKSUM="sha256:6743dd347a8ce66e18eb1b6dbbb4aa3272c59b4c78564d33f35e31e64f90e990"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "go"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=()
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    export GOROOT_FINAL=/usr/lib/go
+    export GOFLAGS=-mod=mod
+    export GOPATH="${SRC_DIR}/gopath"
+    export GOCACHE="${SRC_DIR}/gocache"
+
+    cd src
+    ./make.bash
+}
+
+check() {
+    cd "${SRC_DIR}/src"
+    GOFLAGS=-mod=mod GOPATH="${SRC_DIR}/gopath" GOCACHE="${SRC_DIR}/gocache" ./run.bash --no-rebuild
+}
+
+package() {
+    cd "${SRC_DIR}"
+
+    install -d "${PKG_DIR}/usr/lib" "${PKG_DIR}/usr/bin"
+    cp -a . "${PKG_DIR}/usr/lib/go"
+
+    rm -rf "${PKG_DIR}/usr/lib/go/pkg/obj" \
+           "${PKG_DIR}/usr/lib/go/pkg/bootstrap" \
+           "${PKG_DIR}/usr/lib/go/pkg/tool" \
+           "${PKG_DIR}/usr/lib/go/test" \
+           "${PKG_DIR}/usr/lib/go/doc"
+
+    ln -s /usr/lib/go/bin/go "${PKG_DIR}/usr/bin/go"
+    ln -s /usr/lib/go/bin/gofmt "${PKG_DIR}/usr/bin/gofmt"
+}
