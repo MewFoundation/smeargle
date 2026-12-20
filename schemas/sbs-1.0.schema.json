@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Smeargle Build Specification 1.0",
+  "type": "object",
+  "required": [
+    "NAME",
+    "VERSION",
+    "RELEASE",
+    "DESCRIPTION",
+    "LICENSE",
+    "ARCH",
+    "SOURCE",
+    "CHECKSUM"
+  ],
+  "properties": {
+    "NAME": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9+_.-]*$"
+    },
+    "VERSION": {
+      "type": "string",
+      "minLength": 1
+    },
+    "RELEASE": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "DESCRIPTION": {
+      "type": "string",
+      "minLength": 1
+    },
+    "LICENSE": {
+      "type": "string"
+    },
+    "ARCH": {
+      "type": "string",
+      "enum": ["x86_64", "any"]
+    },
+    "SOURCE": {
+      "type": "string",
+      "format": "uri"
+    },
+    "CHECKSUM": {
+      "type": "string",
+      "pattern": "^sha256:[a-fA-F0-9]{64}$"
+    },
+    "DEPENDS": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "BUILD_DEPENDS": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}
