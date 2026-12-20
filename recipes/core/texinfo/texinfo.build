@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# texinfo package information
+
+NAME="texinfo"
+VERSION="7.3"
+RELEASE="1"
+DESCRIPTION="GNU documentation system"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/texinfo/texinfo-${VERSION}.tar.xz"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "perl"
+    "ncurses"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "perl"
+    "ncurses"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
