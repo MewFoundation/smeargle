@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# acl package information
+
+NAME="acl"
+VERSION="2.4.0"
+RELEASE="1"
+DESCRIPTION="Utilities for manipulating POSIX access control lists"
+LICENSE="GPL-2.0-or-later AND LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.savannah.gnu.org/releases/acl/acl-${VERSION}.tar.xz"
+CHECKSUM="sha256:e661131456d2708a01c614a0f400e11d7d1bfaeb6f3e74b75bb980b72f0161a3"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "gettext"
+    "attr"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "attr"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
