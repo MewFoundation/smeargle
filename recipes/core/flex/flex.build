@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://github.com/westes/flex/releases/download/v${VERSION}/flex-${VERSION}.tar.gz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:d680ebfea5d955693cc0a61076962cac547403d79c041208677c4a98ffee749b"
 
 
 # Build dependencies
