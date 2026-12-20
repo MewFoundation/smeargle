@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-${VERSION}.tar.xz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec"
 
 
 # Build dependencies
