@@ -1,0 +1,28 @@
+NAME="hello"
+VERSION="1.0"
+RELEASE="1"
+DESCRIPTION="Hello world test package"
+LICENSE="MIT"
+ARCH="x86_64"
+
+SOURCE="file:///tmp/opencode/otter-e2e/hello-1.0.tar.gz"
+CHECKSUM="sha256:77dc8b2850776e1d6ad798deed670a3ecd8f47f7ed80fe1c161015e31e436dd1"
+
+DEPENDS=()
+
+prepare() {
+    true
+}
+
+build() {
+    true
+}
+
+check() {
+    true
+}
+
+package() {
+    mkdir -p "${PKG_DIR}/usr/bin"
+    install -m 755 "${SRC_DIR}/hello.sh" "${PKG_DIR}/usr/bin/hello"
+}
