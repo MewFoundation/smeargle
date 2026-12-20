@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# zstd package information
+
+NAME="zstd"
+VERSION="1.5.7"
+RELEASE="1"
+DESCRIPTION="Fast real-time compression algorithm"
+LICENSE="BSD-3-Clause OR GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/facebook/zstd/releases/download/v${VERSION}/zstd-${VERSION}.tar.gz"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" prefix=/usr
+}
+
+check() {
+    make check
+}
+
+package() {
+    make prefix=/usr DESTDIR="${PKG_DIR}" install
+}
