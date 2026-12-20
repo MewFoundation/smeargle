@@ -3,14 +3,14 @@
 # gettext package information
 
 NAME="gettext"
-VERSION="0.26"
+VERSION="1.0"
 RELEASE="1"
 DESCRIPTION="GNU internationalization library and tools"
 LICENSE="GPL-3.0-or-later AND LGPL-2.1-or-later"
 ARCH="x86_64"
 
 # Sources
-SOURCE="https://ftp.gnu.org/gnu/gettext/gettext-${VERSION}.tar.xz"
+SOURCE="https://ftp.gnu.org/gnu/gettext/gettext-${VERSION}.tar.gz"
 CHECKSUM="TODO"
 
 
