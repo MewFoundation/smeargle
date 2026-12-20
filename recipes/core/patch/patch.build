@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://ftp.gnu.org/gnu/patch/patch-${VERSION}.tar.xz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:3240c7959c5347c8ed347e3c4201c0337bf4240d5cf09d68889e58eeaba30e17"
 
 
 # Build dependencies
