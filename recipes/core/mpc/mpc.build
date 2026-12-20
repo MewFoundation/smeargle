@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://ftp.gnu.org/gnu/mpc/mpc-${VERSION}.tar.xz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:91204cd32f164bd3b7c992d4a6a8ce6519511aadab30f78b6982d0bf8d73e931"
 
 
 # Build dependencies
