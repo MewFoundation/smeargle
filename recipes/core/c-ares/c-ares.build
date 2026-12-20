@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# c-ares package information
+
+NAME="c-ares"
+VERSION="1.34.6"
+RELEASE="1"
+DESCRIPTION="A C library for asynchronous DNS requests"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/c-ares/c-ares/releases/download/v${VERSION}/c-ares-${VERSION}.tar.gz"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--enable-symbol-hiding"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
