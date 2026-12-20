@@ -1,0 +1,66 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# util-linux package information
+
+NAME="util-linux"
+VERSION="2.42.4"
+RELEASE="1"
+DESCRIPTION="A set of basic system utilities for Linux"
+LICENSE="GPL-2.0-or-later AND BSD-3-Clause AND LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-${VERSION}.tar.xz"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "ncurses"
+    "zlib"
+    "zstd"
+    "e2fsprogs"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "ncurses"
+    "zlib"
+    "zstd"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--runstatedir=/run"
+    "--disable-chfn-chsh"
+    "--disable-login"
+    "--disable-nologin"
+    "--disable-su"
+    "--disable-runuser"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
