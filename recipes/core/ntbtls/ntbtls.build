@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://gnupg.org/ftp/gcrypt/ntbtls/ntbtls-${VERSION}.tar.bz2"
-CHECKSUM="TODO"
+CHECKSUM="sha256:bdfcb99024acec9c6c4b998ad63bb3921df4cfee4a772ad6c0ca324dbbf2b07c"
 
 
 # Build dependencies
