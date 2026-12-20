@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# python package information
+
+NAME="python"
+VERSION="3.15.3"
+RELEASE="1"
+DESCRIPTION="The Python programming language"
+LICENSE="PSF-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.python.org/ftp/python/${VERSION}/Python-${VERSION}.tar.xz"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "openssl"
+    "zlib"
+    "bzip2"
+    "xz"
+    "libffi"
+    "expat"
+    "readline"
+    "ncurses"
+    "sqlite"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "zlib"
+    "bzip2"
+    "xz"
+    "libffi"
+    "expat"
+    "readline"
+    "ncurses"
+    "sqlite"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--enable-shared"
+    "--with-system-expat"
+    "--with-system-libmpdec"
+    "--without-static-libpython"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make test
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+
+    ln -s python3 "${PKG_DIR}/usr/bin/python"
+    ln -s python3-config "${PKG_DIR}/usr/bin/python-config"
+}
