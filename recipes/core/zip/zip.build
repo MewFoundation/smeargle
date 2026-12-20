@@ -10,7 +10,7 @@ LICENSE="Info-ZIP"
 ARCH="x86_64"
 
 # Sources
-SOURCE="https://ftp.osuosl.org/pub/blfs/conglomeration/zip/zip30.tar.gz"
+SOURCE="https://ftp.osuosl.org/pub/blfs/conglomeration/zip/zip${VERSION%%.*}${VERSION#*.}.tar.gz"
 CHECKSUM="sha256:f0e8bb1f9b7eb0b01285495a2699df3a4b766784c1765a8f1aeedf63c0806369"
 
 
