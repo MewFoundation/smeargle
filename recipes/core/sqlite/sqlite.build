@@ -10,7 +10,7 @@ LICENSE="blessing"
 ARCH="x86_64"
 
 # Sources
-SOURCE="https://sqlite.org/2026/sqlite-autoconf-3550000.tar.gz"
+SOURCE="https://sqlite.org/2026/sqlite-autoconf-${VERSION//./}.tar.gz"
 CHECKSUM="sha256:1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8"
 
 
