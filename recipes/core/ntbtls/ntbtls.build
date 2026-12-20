@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# ntbtls package information
+
+NAME="ntbtls"
+VERSION="0.3.2"
+RELEASE="1"
+DESCRIPTION="A tiny TLS library on top of Libgcrypt"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://gnupg.org/ftp/gcrypt/ntbtls/ntbtls-${VERSION}.tar.bz2"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "libgcrypt"
+    "libgpg-error"
+    "libksba"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libgcrypt"
+    "libgpg-error"
+    "libksba"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
