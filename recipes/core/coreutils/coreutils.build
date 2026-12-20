@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://ftp.gnu.org/gnu/coreutils/coreutils-${VERSION}.tar.xz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210"
 
 
 # Build dependencies
