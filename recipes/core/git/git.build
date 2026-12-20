@@ -1,0 +1,66 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# git package information
+
+NAME="git"
+VERSION="2.56.1"
+RELEASE="1"
+DESCRIPTION="The fast, distributed version control system"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://mirrors.edge.kernel.org/pub/software/scm/git/git-${VERSION}.tar.xz"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "openssl"
+    "zlib"
+    "curl"
+    "expat"
+    "gettext"
+    "perl"
+    "python"
+    "pcre2"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "zlib"
+    "curl"
+    "expat"
+    "perl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--with-gitconfig=/etc/gitconfig"
+    "--with-perl=/usr/bin/perl"
+    "--with-python=/usr/bin/python3"
+    "--with-libpcre2"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}" all
+}
+
+check() {
+    make test
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install install-doc
+}
