@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://github.com/tukaani-project/xz/releases/download/v${VERSION}/xz-${VERSION}.tar.xz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2"
 
 
 # Build dependencies
