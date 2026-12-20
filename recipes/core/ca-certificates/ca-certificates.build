@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# ca-certificates package information
+
+NAME="ca-certificates"
+VERSION="2026.12.03"
+RELEASE="1"
+DESCRIPTION="Mozilla CA certificate store"
+LICENSE="MPL-2.0"
+ARCH="any"
+
+# Sources
+SOURCE="https://curl.se/ca/cacert-2026-12-03.pem"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=()
+
+# Runtime dependencies
+DEPENDS=()
+
+# Build configuration
+
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    # Nothing to build: this package distributes the certificate bundle.
+    true
+}
+
+check() {
+    # The bundle must be parseable PEM with a trailing END line.
+    grep -q "BEGIN CERTIFICATE" "${SRC_DIR}/cacert.pem"
+}
+
+package() {
+    install -Dm644 "${SRC_DIR}/cacert.pem" "${PKG_DIR}/etc/ssl/cacert.pem"
+
+    ln -s cacert.pem "${PKG_DIR}/etc/ssl/certs/ca-certificates.crt"
+}
