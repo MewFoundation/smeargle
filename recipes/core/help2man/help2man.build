@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# help2man package information
+
+NAME="help2man"
+VERSION="1.49.3"
+RELEASE="1"
+DESCRIPTION="Generate man pages from program help output"
+LICENSE="GPL-3.0-or-later"
+ARCH="any"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/help2man/help2man-${VERSION}.tar.xz"
+CHECKSUM="sha256:4d7e4fdef2eca6afe07a2682151cea78781e0a4e8f9622142d9f70c083a2fd4f"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "perl"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "perl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
