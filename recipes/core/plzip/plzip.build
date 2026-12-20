@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# plzip package information
+
+NAME="plzip"
+VERSION="1.12"
+RELEASE="1"
+DESCRIPTION="Massively parallel (multithreaded) implementation of lzip"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.savannah.gnu.org/releases/lzip/plzip/plzip-${VERSION}.tar.gz"
+CHECKSUM="sha256:50d71aad6fa154ad8c824279e86eade4bcf3bb4932d757d8f281ac09cfadae30"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "lzlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "lzlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "CXX=g++"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
