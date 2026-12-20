@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://ftp.gnu.org/gnu/glibc/glibc-${VERSION}.tar.bz2"
-CHECKSUM="TODO"
+CHECKSUM="sha256:9274ae8ffa5ddbaf91fd6168ab52d1332d591649b9a29d9c7a740237b5f1bb9f"
 
 
 # Build dependencies
