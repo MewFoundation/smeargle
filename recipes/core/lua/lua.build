@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# lua package information
+
+NAME="lua"
+VERSION="5.4.7"
+RELEASE="1"
+DESCRIPTION="A powerful, efficient, lightweight, embeddable scripting language"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.lua.org/ftp/lua-${VERSION}.tar.gz"
+CHECKSUM="sha256:9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30"
+
+URL="https://www.lua.org/"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "readline"
+    "ncurses"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "readline"
+    "ncurses"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" linux
+}
+
+check() {
+    make test
+}
+
+package() {
+    make INSTALL_TOP="${PKG_DIR}/usr" install
+}
