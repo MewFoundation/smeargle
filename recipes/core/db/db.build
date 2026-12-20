@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# db package information
+
+NAME="db"
+VERSION="6.2.38"
+RELEASE="1"
+DESCRIPTION="Berkeley DB embedded database library"
+LICENSE="AGPL-3.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.oracle.com/berkeley-db/db-${VERSION}.tar.gz"
+CHECKSUM="sha256:d97f0f402bd65a9c26aa266246b0894c8d6762e82373377641ca779c46406299"
+
+URL="https://www.oracle.com/database/technologies/related/berkeleydb.html"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--enable-compat185"
+    "--enable-cxx"
+    "--disable-tcl"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}/dist"
+}
+
+build() {
+    ../dist/configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
