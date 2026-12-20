@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# glibc package information
+
+NAME="glibc"
+VERSION="2.44"
+RELEASE="1"
+DESCRIPTION="The GNU C Library"
+LICENSE="GPL-2.0-or-later AND LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/glibc/glibc-${VERSION}.tar.bz2"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "binutils"
+    "make"
+    "python"
+    "gawk"
+    "bison"
+)
+
+# Runtime dependencies
+DEPENDS=()
+
+# Build configuration
+
+prepare() {
+    mkdir -p "${BUILD_DIR}/glibc-build"
+    cd "${BUILD_DIR}/glibc-build"
+}
+
+build() {
+    CC="gcc" "${SRC_DIR}/configure" \
+        --prefix=/usr \
+        --enable-kernel=6.1 \
+        --disable-werror \
+        --enable-bind-now \
+        --enable-stack-protector=strong
+
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+
+    # The dynamic linker path is needed before the package is unpacked.
+    ldconfig -r "${PKG_DIR}"
+}
