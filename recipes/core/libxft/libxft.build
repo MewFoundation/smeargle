@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libxft package information
+
+NAME="libxft"
+VERSION="2.3.9"
+RELEASE="1"
+DESCRIPTION="X FreeType interface library"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.x.org/releases/individual/lib/libXft-${VERSION}.tar.xz"
+CHECKSUM="sha256:60a25b78945ed6932635b3bb1899a517d31df7456e69867ffba27f89ff3976f5"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "xorgproto"
+    "libx11"
+    "libxrender"
+    "fontconfig"
+    "freetype"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "xorgproto"
+    "libx11"
+    "libxrender"
+    "fontconfig"
+    "freetype"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

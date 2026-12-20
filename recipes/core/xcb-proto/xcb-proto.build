@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# xcb-proto package information
+
+NAME="xcb-proto"
+VERSION="1.17.0"
+RELEASE="1"
+DESCRIPTION="XCB protocol descriptions"
+LICENSE="MIT"
+ARCH="any"
+
+# Sources
+SOURCE="https://xcb.freedesktop.org/dist/xcb-proto-${VERSION}.tar.xz"
+CHECKSUM="sha256:2c1bacd2110f4799f74de6ebb714b94cf6f80fb112316b1219480fd22562148c"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "python"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=()
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

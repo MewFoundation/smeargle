@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# nftables package information
+
+NAME="nftables"
+VERSION="1.1.1"
+RELEASE="1"
+DESCRIPTION="Netfilter tables packet filtering framework"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://netfilter.org/projects/nftables/files/nftables-${VERSION}.tar.xz"
+CHECKSUM="sha256:6358830f3a64f31e39b0ad421d7dadcd240b72343ded48d8ef13b8faf204865a"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "libmnl"
+    "libnftnl"
+    "gmp"
+    "readline"
+    "flex"
+    "bison"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libmnl"
+    "libnftnl"
+    "gmp"
+    "readline"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

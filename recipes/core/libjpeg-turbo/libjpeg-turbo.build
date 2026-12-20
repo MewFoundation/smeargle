@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libjpeg-turbo package information
+
+NAME="libjpeg-turbo"
+VERSION="3.1.0"
+RELEASE="1"
+DESCRIPTION="JPEG image codec with SIMD acceleration"
+LICENSE="BSD-3-Clause AND IJG"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/${VERSION}/libjpeg-turbo-${VERSION}.tar.gz"
+CHECKSUM="sha256:9564c72b1dfd1d6fe6274c5f95a8d989b59854575d4bbee44ade7bc17aa9bc93"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "cmake"
+    "nasm"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_INSTALL_LIBDIR=lib"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DENABLE_STATIC=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# dbus package information
+
+NAME="dbus"
+VERSION="1.16.2"
+RELEASE="1"
+DESCRIPTION="Message bus system"
+LICENSE="AFL-2.1 OR GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://dbus.freedesktop.org/releases/dbus/dbus-${VERSION}.tar.xz"
+CHECKSUM="sha256:0ba2a1a4b16afe7bceb2c07e9ce99a8c2c3508e5dec290dbb643384bd6beb7e2"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "expat"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "expat"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "-Dsystemd=disabled"
+    "-Dselinux=disabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libx11 package information
+
+NAME="libx11"
+VERSION="1.8.10"
+RELEASE="1"
+DESCRIPTION="X11 client library"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.x.org/releases/individual/lib/libX11-${VERSION}.tar.xz"
+CHECKSUM="sha256:2b3b3dad9347db41dca56beb7db5878f283bde1142f04d9f8e478af435dfdc53"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "xorgproto"
+    "xtrans"
+    "libxcb"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "xorgproto"
+    "xtrans"
+    "libxcb"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

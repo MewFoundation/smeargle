@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libuv package information
+
+NAME="libuv"
+VERSION="1.49.2"
+RELEASE="1"
+DESCRIPTION="Multi-platform asynchronous I/O library"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://dist.libuv.org/dist/v${VERSION}/libuv-v${VERSION}.tar.gz"
+CHECKSUM="sha256:8c10706bd2cf129045c42b94799a92df9aaa75d05f07e99cf083507239bae5a8"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

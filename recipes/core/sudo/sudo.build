@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# sudo package information
+
+NAME="sudo"
+VERSION="1.9.16p2"
+RELEASE="1"
+DESCRIPTION="Execute commands as another user"
+LICENSE="ISC"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.sudo.ws/dist/sudo-${VERSION}.tar.gz"
+CHECKSUM="sha256:976aa56d3e3b2a75593307864288addb748c9c136e25d95a9cc699aafa77239c"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "zlib"
+    "openssl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+    "openssl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--with-secure-path=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# hwdata package information
+
+NAME="hwdata"
+VERSION="0.386"
+RELEASE="1"
+DESCRIPTION="Hardware identification and configuration data"
+LICENSE="GPL-2.0-or-later OR XFree86-1.1"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/vcrhonek/hwdata/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:6473dc3ac9ba94195afea6dafa68e9dd2127af270f83e3e035186d38669f7144"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=()
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--datadir=/usr/share"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

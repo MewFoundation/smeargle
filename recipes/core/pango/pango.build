@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# pango package information
+
+NAME="pango"
+VERSION="1.54.0"
+RELEASE="1"
+DESCRIPTION="Text layout and rendering library"
+LICENSE="LGPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.gnome.org/sources/pango/1.54/pango-${VERSION}.tar.xz"
+CHECKSUM="sha256:8a9eed75021ee734d7fc0fdf3a65c3bba51dfefe4ae51a9b414a60c70b2d1ed8"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "glib"
+    "harfbuzz"
+    "cairo"
+    "fontconfig"
+    "freetype"
+    "fribidi"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "glib"
+    "harfbuzz"
+    "cairo"
+    "fontconfig"
+    "freetype"
+    "fribidi"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dintrospection=disabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

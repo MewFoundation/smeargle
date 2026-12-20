@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libxdmcp package information
+
+NAME="libxdmcp"
+VERSION="1.1.5"
+RELEASE="1"
+DESCRIPTION="X Display Manager Control Protocol library"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.x.org/releases/individual/lib/libXdmcp-${VERSION}.tar.xz"
+CHECKSUM="sha256:d8a5222828c3adab70adf69a5583f1d32eb5ece04304f7f8392b6a353aa2228c"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "xorgproto"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "xorgproto"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

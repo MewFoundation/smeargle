@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libarchive package information
+
+NAME="libarchive"
+VERSION="3.7.7"
+RELEASE="1"
+DESCRIPTION="Multi-format archive and compression library"
+LICENSE="BSD-2-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/libarchive/libarchive/releases/download/v${VERSION}/libarchive-${VERSION}.tar.xz"
+CHECKSUM="sha256:879acd83c3399c7caaee73fe5f7418e06087ab2aaf40af3e99b9e29beb29faee"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "zlib"
+    "bzip2"
+    "xz"
+    "zstd"
+    "openssl"
+    "libxml2"
+    "expat"
+    "lz4"
+    "acl"
+    "attr"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+    "bzip2"
+    "xz"
+    "zstd"
+    "openssl"
+    "libxml2"
+    "expat"
+    "lz4"
+    "acl"
+    "attr"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

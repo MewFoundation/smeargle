@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# lmdb package information
+
+NAME="lmdb"
+VERSION="0.9.33"
+RELEASE="1"
+DESCRIPTION="Lightning Memory-Mapped Database"
+LICENSE="OLDAP-2.8"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/LMDB/lmdb/archive/refs/tags/LMDB_${VERSION}.tar.gz"
+CHECKSUM="sha256:9c352fa9bdad53d920128ac6a62296f2850c7e29862a610d3a72f5f49a1cd7ea"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}/libraries/liblmdb"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make test
+}
+
+package() {
+    make prefix=/usr DESTDIR="${PKG_DIR}" install
+}

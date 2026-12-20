@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# iproute2 package information
+
+NAME="iproute2"
+VERSION="6.11.0"
+RELEASE="1"
+DESCRIPTION="IP routing and network device configuration utilities"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://mirrors.edge.kernel.org/pub/linux/utils/net/iproute2/iproute2-${VERSION}.tar.xz"
+CHECKSUM="sha256:1f795398a04aeaacd06a8f6ace2cfd913c33fa5953ca99daae83bb5c534611c3"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "libmnl"
+    "libcap"
+    "flex"
+    "bison"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libmnl"
+    "libcap"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" PREFIX=/usr
+}
+
+check() {
+    test -x ip/ip
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

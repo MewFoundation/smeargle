@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# usbutils package information
+
+NAME="usbutils"
+VERSION="018"
+RELEASE="1"
+DESCRIPTION="USB device listing utilities"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://mirrors.edge.kernel.org/pub/linux/utils/usb/usbutils/usbutils-${VERSION}.tar.xz"
+CHECKSUM="sha256:83f68b59b58547589c00266e82671864627593ab4362d8c807f50eea923cad93"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "libusb"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libusb"
+    "hwdata"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

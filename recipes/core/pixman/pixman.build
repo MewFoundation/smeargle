@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# pixman package information
+
+NAME="pixman"
+VERSION="0.43.4"
+RELEASE="1"
+DESCRIPTION="Pixel manipulation library"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://cairographics.org/releases/pixman-${VERSION}.tar.gz"
+CHECKSUM="sha256:a0624db90180c7ddb79fc7a9151093dc37c646d8c38d3f232f767cf64b85a226"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

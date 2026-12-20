@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libxcb package information
+
+NAME="libxcb"
+VERSION="1.17.0"
+RELEASE="1"
+DESCRIPTION="X protocol C-language Binding library"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://xcb.freedesktop.org/dist/libxcb-${VERSION}.tar.xz"
+CHECKSUM="sha256:599ebf9996710fea71622e6e184f3a8ad5b43d0e5fa8c4e407123c88a59a6d55"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "xcb-proto"
+    "libxau"
+    "libxdmcp"
+    "python"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "xcb-proto"
+    "libxau"
+    "libxdmcp"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

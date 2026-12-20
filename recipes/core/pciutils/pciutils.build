@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# pciutils package information
+
+NAME="pciutils"
+VERSION="3.13.0"
+RELEASE="1"
+DESCRIPTION="PCI bus configuration utilities"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://mirrors.edge.kernel.org/pub/software/utils/pciutils/pciutils-${VERSION}.tar.gz"
+CHECKSUM="sha256:062edc9f11a061c06d14126591a4f2bc57a6757dedf338e4410321f9eba1a28b"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+    "hwdata"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" PREFIX=/usr SHARED=yes ZLIB=yes DNS=yes
+}
+
+check() {
+    test -x lspci
+}
+
+package() {
+    make PREFIX=/usr SHARED=yes DESTDIR="${PKG_DIR}" install install-lib
+}

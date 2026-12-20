@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# man-pages package information
+
+NAME="man-pages"
+VERSION="6.9.1"
+RELEASE="1"
+DESCRIPTION="Linux manual pages"
+LICENSE="GPL-2.0-or-later AND BSD-3-Clause"
+ARCH="any"
+
+# Sources
+SOURCE="https://mirrors.edge.kernel.org/pub/linux/docs/man-pages/man-pages-${VERSION}.tar.xz"
+CHECKSUM="sha256:e23cbac29f110ba571f0da8523e79d373691466ed7f2a31301721817d34530bd"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=()
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    ls man1 >/dev/null
+}
+
+package() {
+    make prefix=/usr DESTDIR="${PKG_DIR}" install
+}
