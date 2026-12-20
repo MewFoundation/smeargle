@@ -1,0 +1,72 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# tk package information
+
+NAME="tk"
+VERSION="8.6.13"
+RELEASE="1"
+DESCRIPTION="The Tk graphical toolkit for Tcl"
+LICENSE="TCL"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://prdownloads.sourceforge.net/tcl/tk${VERSION}-src.tar.gz"
+CHECKSUM="sha256:2e65fa069a23365440a3c56c556b8673b5e32a283800d8d9b257e3f584ce0675"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "tcl"
+    "libx11"
+    "libxft"
+    "libxss"
+    "freetype"
+    "fontconfig"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "tcl"
+    "libx11"
+    "libxft"
+    "libxss"
+    "freetype"
+    "fontconfig"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--enable-shared"
+    "--enable-threads"
+    "--with-tcl=/usr/lib"
+    "--x-includes=/usr/include"
+    "--x-libraries=/usr/lib"
+    "--mandir=/usr/share/man"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}/unix"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make test
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+
+    ln -s wish8.6 "${PKG_DIR}/usr/bin/wish"
+}
