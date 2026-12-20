@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# shadow package information
+
+NAME="shadow"
+VERSION="4.20.5"
+RELEASE="1"
+DESCRIPTION="Suite of utilities for managing user and group accounts"
+LICENSE="BSD-3-Clause AND GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/shadow-maint/shadow/releases/download/${VERSION}/shadow-${VERSION}.tar.xz"
+CHECKSUM="sha256:31bd734264278d49e6098282274a20f6bc2fe7224ccecd722a4d21cc45dc980b"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "gettext"
+    "libxslt"
+    "audit"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "audit"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--disable-static"
+    "--without-libbsd"
+    "--without-selinux"
+    "--enable-shadowgrp"
+    "--enable-man"
+    "--with-group-name-max-length=32"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
