@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# mit-krb5 package information
+
+NAME="mit-krb5"
+VERSION="1.22"
+RELEASE="1"
+DESCRIPTION="MIT Kerberos network authentication protocol"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://kerberos.org/dist/krb5/${VERSION%.*}/krb5-${VERSION}.tar.gz"
+CHECKSUM="sha256:652be617b4647f3c5dcac21547d47c7097101aad4e306f1778fb48e17b220ba3"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "bison"
+    "openssl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}/src"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
