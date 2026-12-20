@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# e2fsprogs package information
+
+NAME="e2fsprogs"
+VERSION="1.47.4"
+RELEASE="1"
+DESCRIPTION="Ext2/3/4 filesystem utilities"
+LICENSE="GPL-2.0-or-later AND LGPL-2.0-or-later AND MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://mirrors.edge.kernel.org/pub/linux/kernel/people/tytso/e2fsprogs/v1.47.4/e2fsprogs-${VERSION}.tar.xz"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "util-linux"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "util-linux"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--enable-elf-shlibs"
+    "--disable-libuuid"
+    "--disable-libblkid"
+    "--disable-uuidd"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    mkdir -p "${BUILD_DIR}/e2fsprogs-build"
+    cd "${BUILD_DIR}/e2fsprogs-build"
+}
+
+build() {
+    "${SRC_DIR}/configure" "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
