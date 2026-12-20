@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://ftp.gnu.org/gnu/texinfo/texinfo-${VERSION}.tar.xz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e"
 
 
 # Build dependencies
