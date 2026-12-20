@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://mirrors.edge.kernel.org/pub/linux/utils/kernel/kmod/kmod-${VERSION}.tar.xz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:12e7884484151fbd432b6a520170ea185c159f4393c7a2c2a886ab820313149a"
 
 
 # Build dependencies
