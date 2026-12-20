@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# gmp package information
+
+NAME="gmp"
+VERSION="6.3.0"
+RELEASE="1"
+DESCRIPTION="GNU multiple precision arithmetic library"
+LICENSE="LGPL-3.0-or-later OR GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/gmp/gmp-${VERSION}.tar.xz"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "m4"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure \
+        --prefix=/usr \
+        --enable-cxx \
+        --disable-static
+
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
