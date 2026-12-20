@@ -10,8 +10,8 @@ LICENSE="BSD-3-Clause"
 ARCH="x86_64"
 
 # Sources
-SOURCE="https://github.com/PCRE2Project/pcre2/releases/download/pcre2-${VERSION}/pcre2-${VERSION}.tar.xz"
-CHECKSUM="TODO"
+SOURCE="https://github.com/PCRE2Project/pcre2/releases/download/pcre2-${VERSION}/pcre2-${VERSION}.tar.bz2"
+CHECKSUM="sha256:7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d"
 
 
 # Build dependencies
