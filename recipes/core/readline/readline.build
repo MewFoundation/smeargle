@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://ftp.gnu.org/gnu/readline/readline-${VERSION}.tar.gz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc"
 
 
 # Build dependencies
