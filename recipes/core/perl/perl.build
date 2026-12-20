@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://www.cpan.org/src/5.0/perl-${VERSION}.tar.gz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:1137740985837b5cdf15f0cfab932279dcb4352f912fed6fc144e8b4f0823627"
 
 
 # Build dependencies
