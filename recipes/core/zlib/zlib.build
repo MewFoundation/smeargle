@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# zlib package information
+
+NAME="zlib"
+VERSION="1.4"
+RELEASE="1"
+DESCRIPTION="A general purpose lossless data-compression library"
+LICENSE="Zlib"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://zlib.net/fossils/zlib-${VERSION}.tar.gz"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure --prefix=/usr
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
