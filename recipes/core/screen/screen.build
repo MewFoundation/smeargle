@@ -10,7 +10,7 @@ LICENSE="GPL-3.0-or-later"
 ARCH="x86_64"
 
 # Sources
-SOURCE="https://ftp.gnu.org/gnu/screen/screen-${VERSION}.tar.gz"
+SOURCE="https://ftpmirror.gnu.org/gnu/screen/screen-${VERSION}.tar.gz"
 CHECKSUM="sha256:2dae36f4db379ffcd14b691596ba6ec18ac3a9e22bc47ac239789ab58409869d"
 
 
