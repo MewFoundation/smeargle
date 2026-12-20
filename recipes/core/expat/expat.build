@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://github.com/libexpat/libexpat/releases/download/R_${VERSION//./_}/expat-${VERSION}.tar.gz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:b3e3fcbb629e4d357a9cc0af5b146b85959bcf1cefe87e529d2c0a9234be737f"
 
 
 # Build dependencies
