@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libseccomp package information
+
+NAME="libseccomp"
+VERSION="2.6.0"
+RELEASE="1"
+DESCRIPTION="High level interface to the Linux seccomp system call filter"
+LICENSE="LGPL-2.1-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/seccomp/libseccomp/releases/download/v${VERSION}/libseccomp-${VERSION}.tar.gz"
+CHECKSUM="sha256:83b6085232d1588c379dc9b9cae47bb37407cf262e6e74993c61ba72d2a784dc"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
