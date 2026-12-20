@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# tcl package information
+
+NAME="tcl"
+VERSION="8.6.13"
+RELEASE="1"
+DESCRIPTION="The Tcl scripting language"
+LICENSE="TCL"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://prdownloads.sourceforge.net/tcl/tcl${VERSION}-src.tar.gz"
+CHECKSUM="sha256:43a1fae7412f61ff11de2cfd05d28cfc3a73762f354a417c62370a54e2caf066"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--enable-shared"
+    "--enable-threads"
+    "--mandir=/usr/share/man"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}/unix"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make test
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+
+    ln -s tclsh8.6 "${PKG_DIR}/usr/bin/tclsh"
+}
