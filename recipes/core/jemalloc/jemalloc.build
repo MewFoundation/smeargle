@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# jemalloc package information
+
+NAME="jemalloc"
+VERSION="5.3.0"
+RELEASE="1"
+DESCRIPTION="A general purpose malloc(3) implementation that emphasizes fragmentation avoidance"
+LICENSE="BSD-2-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/jemalloc/jemalloc/releases/download/${VERSION}/jemalloc-${VERSION}.tar.bz2"
+CHECKSUM="sha256:2db82d1e7119df3e71b7640219b6dfe84789bc0537983c3b7ac4f7189aecfeaa"
+
+URL="https://jemalloc.net/"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
