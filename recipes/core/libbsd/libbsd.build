@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libbsd package information
+
+NAME="libbsd"
+VERSION="0.12.2"
+RELEASE="1"
+DESCRIPTION="Utility functions from BSD systems"
+LICENSE="BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND ISC AND MIT AND Beerware"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://libbsd.freedesktop.org/releases/libbsd-${VERSION}.tar.xz"
+CHECKSUM="sha256:b88cc9163d0c652aaf39a99991d974ddba1c3a9711db8f1b5838af2a14731014"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "libmd"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libmd"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
