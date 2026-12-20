@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+
+NAME="gcc"
+VERSION="16.2.0"
+RELEASE="1"
+DESCRIPTION="The GNU Compiler Collection"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+URL="https://gcc.gnu.org/"
+SOURCE="https://ftp.gnu.org/gnu/gcc/gcc-${VERSION}/gcc-${VERSION}.tar.xz"
+CHECKSUM="TODO"
+
+DEPENDS=(
+    "glibc"
+    "binutils"
+    "gmp"
+    "mpfr"
+    "mpc"
+    "zlib"
+    "zstd"
+)
+
+BUILD_DEPENDS=(
+    "make"
+    "gcc"
+    "binutils"
+    "gmp"
+    "mpfr"
+    "mpc"
+    "zlib"
+    "zstd"
+)
+
+OPTIONS=()
+DISABLE_OPTIONS=()
+
+prepare() {
+    mkdir -p "$BUILD_DIR/gcc-build"
+    cd "$BUILD_DIR/gcc-build"
+}
+
+build() {
+    "$SRC_DIR/configure" \
+        --prefix=/usr \
+        --enable-languages=c,c++ \
+        --enable-shared \
+        --enable-threads=posix \
+        --enable-__cxa_atexit \
+        --enable-gnu-unique-object \
+        --enable-linker-build-id \
+        --disable-multilib \
+        --with-system-zlib
+
+    make -j"$BUILD_JOBS"
+}
+
+check() {
+    make -k check
+}
+
+package() {
+    make DESTDIR="$PKG_DIR" install
+
+    # TODO: Remove installed documentation if handled separately
+    # by the MewOS documentation package.
+}
