@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# vim package information
+
+NAME="vim"
+VERSION="9.1.1000"
+RELEASE="1"
+DESCRIPTION="Vi IMproved, a programmer's text editor"
+LICENSE="Vim"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/vim/vim/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:c8ccd457bba5563513ab3e2088ad10d62b982682af9a9278686b48202b8c7697"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "ncurses"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "ncurses"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--with-features=huge"
+    "--enable-multibyte"
+    "--enable-gui=no"
+    "--without-x"
+    "--disable-nls"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}/src"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make test
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
