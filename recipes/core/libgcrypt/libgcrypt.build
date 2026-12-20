@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libgcrypt package information
+
+NAME="libgcrypt"
+VERSION="1.12.5"
+RELEASE="1"
+DESCRIPTION="A general purpose cryptographic library"
+LICENSE="LGPL-2.1-or-later AND GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-${VERSION}.tar.bz2"
+CHECKSUM="TODO"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "libgpg-error"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libgpg-error"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
