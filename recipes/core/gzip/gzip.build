@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://ftp.gnu.org/gnu/gzip/gzip-${VERSION}.tar.xz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:9aa0cc780dec156b8282844833b342ab7cb08c25d2cd9a1869cdd0df31deff48"
 
 
 # Build dependencies
