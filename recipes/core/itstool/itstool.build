@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# itstool package information
+
+NAME="itstool"
+VERSION="2.0.7"
+RELEASE="1"
+DESCRIPTION="Translate XML documents with PO files using ITS rules"
+LICENSE="GPL-3.0-or-later"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/itstool/itstool/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:fba78a37dc3535e4686c7f57407b97d03c676e3a57beac5fb2315162b0cc3176"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "python"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "python"
+    "libxml2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
