@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# autoconf package information
+
+NAME="autoconf"
+VERSION="2.72"
+RELEASE="1"
+DESCRIPTION="A package for generating configure scripts"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/autoconf/autoconf-${VERSION}.tar.gz"
+CHECKSUM="sha256:afb181a76e1ee72832f6581c0eddf8df032b83e2e0239ef79ebedc4467d92d6e"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "m4"
+    "perl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "m4"
+    "perl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
