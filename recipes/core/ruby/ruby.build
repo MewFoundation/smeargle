@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# ruby package information
+
+NAME="ruby"
+VERSION="3.4.13"
+RELEASE="1"
+DESCRIPTION="The Ruby programming language"
+LICENSE="Ruby OR BSD-2-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://cache.ruby-lang.org/pub/ruby/${VERSION%.*}/ruby-${VERSION}.tar.xz"
+CHECKSUM="sha256:6474dff9c02ea685fc44877a4807a27366bf109b176dad182108bb8c96d09589"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "openssl"
+    "zlib"
+    "libffi"
+    "readline"
+    "ncurses"
+    "libyaml"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "zlib"
+    "libffi"
+    "readline"
+    "ncurses"
+    "libyaml"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--enable-shared"
+    "--disable-install-doc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make test
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
