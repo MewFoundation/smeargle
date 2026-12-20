@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://zlib.net/fossils/zlib-${VERSION}.tar.gz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584"
 
 
 # Build dependencies
