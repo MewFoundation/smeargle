@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# zip package information
+
+NAME="zip"
+VERSION="3.0"
+RELEASE="1"
+DESCRIPTION="A file compression and packaging utility"
+LICENSE="Info-ZIP"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.osuosl.org/pub/blfs/conglomeration/zip/zip30.tar.gz"
+CHECKSUM="sha256:f0e8bb1f9b7eb0b01285495a2699df3a4b766784c1765a8f1aeedf63c0806369"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "bzip2"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "bzip2"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -f unix/Makefile prefix=/usr CFLAGS="${CFLAGS:--O2 -I. -DUNIX}" LDFLAGS="${LDFLAGS}" -j1 generic
+}
+
+check() {
+    make -f unix/Makefile test
+}
+
+package() {
+    make -f unix/Makefile prefix="${PKG_DIR}/usr" install
+}
