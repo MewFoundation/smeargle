@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://curl.se/download/curl-${VERSION}.tar.xz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174"
 
 
 # Build dependencies
