@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# dovecot package information
+
+NAME="dovecot"
+VERSION="2.4.5"
+RELEASE="1"
+DESCRIPTION="An open source IMAP and POP3 email server for Linux and UNIX-like systems"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://dovecot.org/releases/2.4/dovecot-${VERSION}.tar.gz"
+CHECKSUM="sha256:868c2686a61b5f8e00a3e4721789b1ab46e6528fd773a5fbed07a6ecba7731e6"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "openssl"
+    "zlib"
+    "bzip2"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "zlib"
+    "bzip2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--with-ssl=openssl"
+    "--with-zlib"
+    "--with-bzlib"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
