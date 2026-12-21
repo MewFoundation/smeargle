@@ -10,7 +10,7 @@ LICENSE="MIT"
 ARCH="x86_64"
 
 # Sources
-SOURCE="https://kerberos.org/dist/krb5/${VERSION%.*}/krb5-${VERSION}.tar.gz"
+SOURCE="https://kerberos.org/dist/krb5/${VERSION}/krb5-${VERSION}.tar.gz"
 CHECKSUM="sha256:652be617b4647f3c5dcac21547d47c7097101aad4e306f1778fb48e17b220ba3"
 
 

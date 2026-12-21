@@ -10,8 +10,8 @@ LICENSE="BSD-3-Clause"
 ARCH="x86_64"
 
 # Sources
-SOURCE="https://github.com/esnet/iperf/releases/download/${VERSION}/iperf-${VERSION}.tar.gz"
-CHECKSUM="sha256:0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5"
+SOURCE="https://downloads.es.net/pub/iperf/iperf-${VERSION}.tar.gz"
+CHECKSUM="sha256:040161da1555ec7411a9d81191049830ef37717d429a94ee6cf0842618e0e29c"
 
 
 # Build dependencies
