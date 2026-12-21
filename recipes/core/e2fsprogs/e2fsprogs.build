@@ -37,6 +37,8 @@ CONFIGURE_FLAGS=(
     "--disable-libblkid"
     "--disable-uuidd"
     "--disable-static"
+    "--host=${TARGET}"
+    "--build=${HOST}"
 )
 
 # Build functions
@@ -46,14 +48,17 @@ prepare() {
 }
 
 build() {
+    cd "${BUILD_DIR}/e2fsprogs-build"
     "${SRC_DIR}/configure" "${CONFIGURE_FLAGS[@]}"
     make -j"${BUILD_JOBS}"
 }
 
 check() {
+    cd "${BUILD_DIR}/e2fsprogs-build"
     make check
 }
 
 package() {
+    cd "${BUILD_DIR}/e2fsprogs-build"
     make DESTDIR="${PKG_DIR}" install
 }

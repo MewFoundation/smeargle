@@ -35,8 +35,11 @@ prepare() {
 }
 
 build() {
-    CC="gcc" "${SRC_DIR}/configure" \
+    cd "${BUILD_DIR}/glibc-build"
+    CC="${CC:-gcc}" "${SRC_DIR}/configure" \
         --prefix=/usr \
+        --host="${TARGET}" \
+        --build="${HOST}" \
         --enable-kernel=6.1 \
         --disable-werror \
         --enable-bind-now \
@@ -46,10 +49,12 @@ build() {
 }
 
 check() {
+    cd "${BUILD_DIR}/glibc-build"
     make check
 }
 
 package() {
+    cd "${BUILD_DIR}/glibc-build"
     make DESTDIR="${PKG_DIR}" install
 
     # The dynamic linker path is needed before the package is unpacked.

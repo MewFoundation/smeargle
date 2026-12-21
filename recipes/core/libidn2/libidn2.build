@@ -31,6 +31,8 @@ DEPENDS=(
 CONFIGURE_FLAGS=(
     "--prefix=/usr"
     "--disable-static"
+    "--host=${TARGET}"
+    "--build=${HOST}"
 )
 
 # Build functions

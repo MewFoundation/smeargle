@@ -29,6 +29,8 @@ DEPENDS=(
 CONFIGURE_FLAGS=(
     "--prefix=/usr"
     "--without-docbook"
+    "--host=${TARGET}"
+    "--build=${HOST}"
 )
 
 # Build functions

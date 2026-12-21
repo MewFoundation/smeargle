@@ -28,6 +28,8 @@ DEPENDS=(
 # Build configuration
 CONFIGURE_FLAGS=(
     "--prefix=/usr"
+    "--host=${TARGET}"
+    "--build=${HOST}"
 )
 
 # Build functions

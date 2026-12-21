@@ -32,6 +32,8 @@ CONFIGURE_FLAGS=(
     "--prefix=/usr"
     "--with-curses"
     "--disable-static"
+    "--host=${TARGET}"
+    "--build=${HOST}"
 )
 
 # Build functions

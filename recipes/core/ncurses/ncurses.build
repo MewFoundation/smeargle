@@ -32,6 +32,8 @@ CONFIGURE_FLAGS=(
     "--without-debug"
     "--enable-widec"
     "--with-terminfo-dirs=/usr/share/terminfo"
+    "--host=${TARGET}"
+    "--build=${HOST}"
 )
 
 # Build functions

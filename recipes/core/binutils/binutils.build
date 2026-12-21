@@ -38,8 +38,11 @@ prepare() {
 }
 
 build() {
+    cd "${BUILD_DIR}/binutils-build"
     "${SRC_DIR}/configure" \
         --prefix=/usr \
+        --host="${TARGET}" \
+        --build="${HOST}" \
         --sysconfdir=/etc \
         --enable-64-bit-bfd \
         --enable-shared \
@@ -52,9 +55,11 @@ build() {
 }
 
 check() {
+    cd "${BUILD_DIR}/binutils-build"
     make check
 }
 
 package() {
+    cd "${BUILD_DIR}/binutils-build"
     make DESTDIR="${PKG_DIR}" install
 }

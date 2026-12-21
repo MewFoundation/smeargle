@@ -45,6 +45,8 @@ CONFIGURE_FLAGS=(
     "--disable-su"
     "--disable-runuser"
     "--disable-static"
+    "--host=${TARGET}"
+    "--build=${HOST}"
 )
 
 # Build functions

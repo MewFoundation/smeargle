@@ -32,6 +32,8 @@ DEPENDS=(
 CONFIGURE_FLAGS=(
     "--prefix=/usr"
     "--with-curses"
+    "--host=${TARGET}"
+    "--build=${HOST}"
 )
 
 # Build functions
