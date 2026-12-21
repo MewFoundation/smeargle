@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# Stage-1 cross GCC: a C compiler for the MewOS target with no target
+# libc yet. It can compile linux-headers and glibc; nothing else.
+
+NAME="cross-gcc-stage1"
+VERSION="16.2.0"
+RELEASE="1"
+DESCRIPTION="Stage-1 cross GCC for x86_64-mewos-linux-gnu (C only, no libc)"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/gcc/gcc-${VERSION}/gcc-${VERSION}.tar.xz"
+CHECKSUM="TODO"
+
+# Build dependencies (host tools + cross binutils)
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "binutils"
+    "gmp"
+    "mpfr"
+    "mpc"
+    "zlib"
+    "zstd"
+)
+
+# Cross tools are not installed into the target rootfs.
+DEPENDS=()
+
+# Build configuration
+
+prepare() {
+    mkdir -p "${BUILD_DIR}/gcc-stage1-build"
+    cd "${BUILD_DIR}/gcc-stage1-build"
+}
+
+build() {
+    "${SRC_DIR}/configure" \
+        --prefix="${CROSS_PREFIX}" \
+        --target="${TARGET}" \
+        --with-sysroot="${SYSROOT}" \
+        --enable-languages=c \
+        --disable-multilib \
+        --disable-shared \
+        --disable-threads \
+        --disable-libatomic \
+        --disable-libgomp \
+        --disable-libquadmath \
+        --disable-libssp \
+        --disable-libvtv \
+        --disable-nls \
+        --with-newlib \
+        --without-headers \
+        --with-system-zlib
+
+    make -j"${BUILD_JOBS}" all-gcc all-target-libgcc
+}
+
+check() {
+    make check-gcc
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install-gcc install-target-libgcc
+}
