@@ -63,6 +63,8 @@ package() {
     # The target sysroot is what the toolchain stage validates.
     cd "${BUILD_DIR}/glibc-cross-build"
     make DESTDIR="${SYSROOT}" install
+    # GCC's search paths traverse usr/lib/../lib64; ensure usr/lib exists.
+    ln -sfn lib64 "${SYSROOT}/usr/lib"
     mkdir -p "${PKG_DIR}/usr"
     cp -a "${SYSROOT}/usr/." "${PKG_DIR}/usr/"
 }
