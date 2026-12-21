@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# imath package information
+
+NAME="imath"
+VERSION="3.2.3"
+RELEASE="1"
+DESCRIPTION="Library of 2D and 3D vector, matrix, and math operations for computer graphics"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/AcademySoftwareFoundation/Imath/releases/download/v${VERSION}/Imath-${VERSION}.tar.gz"
+CHECKSUM="sha256:72f498e7073890a2a1b870e453908a07c9725f9d1384527043a38578bfb4ef31"
+
+# Project URL
+URL="https://github.com/AcademySoftwareFoundation/Imath"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "ninja"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_INSTALL_LIBDIR=lib"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DPYTHON=OFF"
+    "-DPYBIND11=OFF"
+    "-DBUILD_WEBSITE=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}
