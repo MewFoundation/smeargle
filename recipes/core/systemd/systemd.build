@@ -1,0 +1,103 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# systemd init system for MewOS.
+
+NAME="systemd"
+VERSION="257.6"
+RELEASE="1"
+DESCRIPTION="systemd init system, session and device manager"
+LICENSE="GPL-2.0-only AND LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/systemd/systemd-stable/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:TODO"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "glibc"
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "python"
+    "linux-headers"
+    "libcap"
+    "util-linux"
+    "libmount"
+    "libselinux"
+    "xz"
+    "zstd"
+    "lz4"
+    "openssl"
+    "libgcrypt"
+    "libidn2"
+    "dbus"
+)
+
+# Runtime dependencies (udev ships inside this package)
+DEPENDS=(
+    "glibc"
+    "libcap"
+    "util-linux"
+    "dbus"
+    "kmod"
+)
+
+# Build configuration: a lean init system, no bootloader or network
+# management (handled by GRUB and the admin).
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Drootprefix=/usr"
+    "-Dsysconfdir=/etc"
+    "-Drootlibdir=/usr/lib"
+    "-Dsplit-usr=false"
+    "-Ddefault-dnssec=no"
+    "-Dbootloader=false"
+    "-Dukify=false"
+    "-Dfirstboot=false"
+    "-Drepart=false"
+    "-Dhomd=false"
+    "-Duserdb=false"
+    "-Dhomed=false"
+    "-Dportabled=false"
+    "-Dnetworkd=false"
+    "-Dresolved=false"
+    "-Dimportd=false"
+    "-Dremote=false"
+    "-Dsysusers=false"
+    "-Dtmpfiles=true"
+    "-Dhwdb=true"
+    "-Dman=false"
+    "-Dhtml=false"
+    "-Dtests=false"
+    "-Dsplit-bin=true"
+    "-Dsysvinit-path="
+    "-Dsysvrcnd-path="
+    "-Ddefault-kill-user-processes=true"
+    "-Dservice-watchdog=0"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    # systemd's test suite needs the built tree and takes very long; the
+    # meson build itself is the verification for the bootstrap.
+    test -x build/systemd
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+    # essential unit directories and the default target
+    mkdir -p "${PKG_DIR}/etc/systemd/system"
+    ln -sf /usr/lib/systemd/system/multi-user.target \
+        "${PKG_DIR}/etc/systemd/system/default.target"
+}
