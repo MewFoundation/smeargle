@@ -33,6 +33,8 @@ DEPENDS=()
 # Build configuration
 
 prepare() {
+    # GMP/MPFR/MPC/ISL in-tree: the host may lack the -devel packages.
+    "${SRC_DIR}/contrib/download_prerequisites"
     mkdir -p "${BUILD_DIR}/gcc-final-build"
     cd "${BUILD_DIR}/gcc-final-build"
 }

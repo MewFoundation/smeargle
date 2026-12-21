@@ -33,6 +33,7 @@ prepare() {
 }
 
 build() {
+    cd "${SRC_DIR}"
     make ARCH=x86 INSTALL_HDR_PATH="${SYSROOT}/usr" headers_install -j"${BUILD_JOBS}"
 }
 
