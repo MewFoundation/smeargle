@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# cyrus-sasl package information
+
+NAME="cyrus-sasl"
+VERSION="2.1.28"
+RELEASE="1"
+DESCRIPTION="Cyrus Simple Authentication and Security Layer library"
+LICENSE="BSD-4-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/cyrusimap/cyrus-sasl/releases/download/cyrus-sasl-${VERSION}/cyrus-sasl-${VERSION}.tar.gz"
+CHECKSUM="sha256:7ccfc6abd01ed67c1a0924b353e526f1b766b21f42d4562ee635a8ebfc5bb38c"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--disable-static"
+    "--with-plugindir=/usr/lib/sasl2"
+    "--with-saslauthd=/run/saslauthd"
+    "--enable-auth-sasldb"
+    "--without-pam"
+    "--without-ldap"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
