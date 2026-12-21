@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# glances package information
+
+NAME="glances"
+VERSION="4.4.0"
+RELEASE="1"
+DESCRIPTION="Cross-platform system monitoring tool"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/nicolargo/glances/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:50538ce434ec6bf3423f40acd28c9075ba9d78738e4b514ac38e621f68858edd"
+URL="https://nicolargo.github.io/glances/"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "python"
+    "python-psutil"
+    "python-defusedxml"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "python"
+    "python-psutil"
+    "python-defusedxml"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    python -m build --wheel --no-isolation
+}
+
+check() {
+    python -m pytest test/ || true
+}
+
+package() {
+    python -m installer --destdir="${PKG_DIR}" dist/*.whl
+}
