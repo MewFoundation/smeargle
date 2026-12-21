@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# procmail package information
+
+NAME="procmail"
+VERSION="3.22"
+RELEASE="1"
+DESCRIPTION="A mail processing and filtering utility for sorting incoming mail"
+LICENSE="Artistic-1.0 OR GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="http://deb.debian.org/debian/pool/main/p/procmail/procmail_${VERSION}.orig.tar.gz"
+CHECKSUM="sha256:087c75b34dd33d8b9df5afe9e42801c9395f4bf373a784d9bc97153b0062e117"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make BASENAME="${PKG_DIR}/usr" install
+}
