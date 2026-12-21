@@ -12,7 +12,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://ftp.gnu.org/gnu/gcc/gcc-${VERSION}/gcc-${VERSION}.tar.xz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e"
 
 # Build dependencies (host tools + cross binutils)
 BUILD_DEPENDS=(
