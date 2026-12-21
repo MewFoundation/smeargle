@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# redis package information
+
+NAME="redis"
+VERSION="8.12.2"
+RELEASE="1"
+DESCRIPTION="An in-memory data structure store used as a database, cache and message broker"
+LICENSE="AGPL-3.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.redis.io/releases/redis-${VERSION}.tar.gz"
+CHECKSUM="sha256:4e8d8d5d9922eff2357a1c091bf1dc88438c3cded5dd1a826b38d0a8dd667c00"
+
+URL="https://redis.io/"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=()
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" MALLOC=libc
+}
+
+check() {
+    make test
+}
+
+package() {
+    make PREFIX="${PKG_DIR}/usr" install
+}
