@@ -51,22 +51,25 @@ prepare() {
     cd "${SRC_DIR}"
     # Tarball build-aux entries are symlinks into automake-1.17; replace
     # broken ones with the host automake's copies.
-    for helper in config.guess config.sub install-sh compile missing depcomp; do
+    for helper in config.guess config.sub install-sh compile missing depcomp test-driver; do
         if [ -L "build-aux/${helper}" ] && [ ! -e "build-aux/${helper}" ]; then
             rm -f "build-aux/${helper}"
             cp /usr/share/automake-*/"${helper}" "build-aux/${helper}"
         fi
     done
-    # Broken m4 symlinks (e.g. gtk-doc.m4) would make make rerun aclocal;
-    # replace them with empty placeholders and refresh the generated files.
+    # Broken m4 symlinks (e.g. gtk-doc.m4) are only referenced through
+    # m4_ifdef guards; empty placeholders are enough.
     for link in m4/*.m4; do
         if [ -L "${link}" ] && [ ! -e "${link}" ]; then
             rm -f "${link}"
             : > "${link}"
         fi
     done
-    rm -f build-aux/test-driver gtk-doc.make libkmod/docs/gtk-doc.make
-    touch aclocal.m4 configure config.h.in Makefile.in
+    # Makefile.am includes the gtk-doc makefile fragment unconditionally.
+    : > gtk-doc.make
+    : > libkmod/docs/gtk-doc.make
+    # Regenerate with the host's autotools so libtool versions match.
+    autoreconf -fi
 }
 
 build() {
