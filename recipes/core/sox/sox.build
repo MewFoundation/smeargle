@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# sox package information
+
+NAME="sox"
+VERSION="14.4.2"
+RELEASE="1"
+DESCRIPTION="Sound eXchange - the Swiss Army knife of audio manipulation"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://sourceforge.net/projects/sox/files/sox/${VERSION}/sox-${VERSION}.tar.gz"
+CHECKSUM="sha256:b45f598643ffbd8e363ff24d61166ccec4836fea6d3888881b8df53e3bb55f6c"
+
+# Project URL
+URL="https://sourceforge.net/projects/sox"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "make"
+    "flac"
+    "lame"
+    "libidn"
+    "libpng"
+    "libvorbis"
+    "libsndfile"
+    "libsoxr"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "flac"
+    "lame"
+    "libpng"
+    "libvorbis"
+    "libsndfile"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--with-distro=Alpine"
+    "--with-alsa"
+    "--with-flac"
+    "--with-lame"
+    "--with-libvorbis"
+    "--with-mad"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
