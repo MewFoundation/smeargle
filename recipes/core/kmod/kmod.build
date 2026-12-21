@@ -41,6 +41,7 @@ CONFIGURE_FLAGS=(
     "--with-xz"
     "--with-openssl"
     "--disable-static"
+    "--disable-manpages"
     "--host=${TARGET}"
     "--build=${HOST}"
 )
