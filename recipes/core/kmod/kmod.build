@@ -57,6 +57,8 @@ prepare() {
             cp /usr/share/automake-*/"${helper}" "build-aux/${helper}"
         fi
     done
+    # Keep make from trying to rerun automake-1.17 (not installed).
+    touch aclocal.m4 configure config.h.in Makefile.in
 }
 
 build() {
