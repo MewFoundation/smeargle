@@ -1,0 +1,116 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# Linux kernel for MewOS: bzImage + modules built with the cross toolchain.
+
+NAME="linux"
+VERSION="6.19"
+RELEASE="1"
+DESCRIPTION="MewOS kernel (linux 6.19) for x86_64-mewos-linux-gnu"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${VERSION}.tar.xz"
+CHECKSUM="sha256:303079a8250b8f381f82b03f90463d12ac98d4f6b149b761ea75af1323521357"
+
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "flex"
+    "bison"
+    "perl"
+    "bc"
+    "elfutils"
+    "openssl"
+)
+
+DEPENDS=("linux-headers")
+
+# Boot-critical drivers are built in (=y): the live initramfs mounts the
+# install medium before it can load modules from it.
+write_config_fragment() {
+    cat > .config.mewos <<'MEWOS_CONFIG'
+CONFIG_64BIT=y
+CONFIG_SMP=y
+CONFIG_DEVTMPFS=y
+CONFIG_DEVTMPFS_MOUNT=y
+CONFIG_BLK_DEV_INITRD=y
+CONFIG_RD_GZIP=y
+CONFIG_ISO9660_FS=y
+CONFIG_EXT4_FS=y
+CONFIG_SQUASHFS=y
+CONFIG_BLK_DEV_SR=y
+CONFIG_ATA=y
+CONFIG_ATA_PIIX=y
+CONFIG_SATA_AHCI=y
+CONFIG_BLK_DEV=y
+CONFIG_PCI=y
+CONFIG_TTY=y
+CONFIG_SERIAL_8250=y
+CONFIG_SERIAL_8250_CONSOLE=y
+CONFIG_PROC_FS=y
+CONFIG_SYSFS=y
+CONFIG_TMPFS=y
+CONFIG_MODULES=y
+CONFIG_MODULE_UNLOAD=y
+CONFIG_FB=y
+CONFIG_FB_VESA=y
+CONFIG_FB_EFI=y
+CONFIG_USB_SUPPORT=y
+CONFIG_USB=y
+CONFIG_USB_UHCI_HCD=y
+CONFIG_USB_EHCI_HCD=y
+CONFIG_USB_XHCI_HCD=y
+CONFIG_HID=y
+CONFIG_HID_GENERIC=y
+CONFIG_USB_HID=y
+CONFIG_VT=y
+CONFIG_VT_CONSOLE=y
+CONFIG_UNIX=y
+CONFIG_INET=y
+CONFIG_PACKET=y
+CONFIG_TMPFS_POSIX_ACL=y
+CONFIG_EPOLL=y
+CONFIG_SIGNALFD=y
+CONFIG_TIMERFD=y
+CONFIG_EVENTFD=y
+CONFIG_SHMEM=y
+CONFIG_AIO=y
+CONFIG_MEMCG=y
+CONFIG_CGROUPS=y
+CONFIG_FHANDLE=y
+CONFIG_INOTIFY_USER=y
+CONFIG_SECCOMP=y
+CONFIG_SECCOMP_FILTER=y
+CONFIG_EFI=y
+CONFIG_EFI_STUB=y
+MEWOS_CONFIG
+}
+
+prepare() {
+    cd "${SRC_DIR}"
+    make mrproper
+    make ARCH=x86 CROSS_COMPILE="${CROSS_PREFIX}" defconfig
+    # apply the MewOS boot fragment
+    write_config_fragment
+    scripts/kconfig/merge_config.sh -m .config .config.mewos
+    make ARCH=x86 CROSS_COMPILE="${CROSS_PREFIX}" olddefconfig
+}
+
+build() {
+    make ARCH=x86 CROSS_COMPILE="${CROSS_PREFIX}" -j"${BUILD_JOBS}" bzImage modules
+}
+
+check() {
+    test -f "${SRC_DIR}/arch/x86/boot/bzImage"
+}
+
+package() {
+    KV="${VERSION}"
+    mkdir -p "${PKG_DIR}/boot"
+    cp "${SRC_DIR}/arch/x86/boot/bzImage" "${PKG_DIR}/boot/vmlinuz-${KV}"
+    make ARCH=x86 CROSS_COMPILE="${CROSS_PREFIX}" \
+        INSTALL_MOD_PATH="${PKG_DIR}" modules_install -j"${BUILD_JOBS}"
+    rm -f "${PKG_DIR}/lib/modules/${KV}/build"
+    rm -f "${PKG_DIR}/lib/modules/${KV}/source"
+}
