@@ -41,6 +41,7 @@ prepare() {
 }
 
 build() {
+    cd "${BUILD_DIR}/gcc-final-build"
     "${SRC_DIR}/configure" \
         --prefix="${CROSS_PREFIX}" \
         --target="${TARGET}" \
@@ -60,10 +61,12 @@ build() {
 }
 
 check() {
+    cd "${BUILD_DIR}/gcc-final-build"
     make check-gcc check-c++
 }
 
 package() {
+    cd "${BUILD_DIR}/gcc-final-build"
     make DESTDIR="${PKG_DIR}" install
     # Cross tools live in ${CROSS_PREFIX}; stage them there for the
     # toolchain stage (PKG_DIR mirrors the absolute prefix path).

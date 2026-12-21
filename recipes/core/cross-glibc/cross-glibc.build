@@ -35,6 +35,7 @@ prepare() {
 }
 
 build() {
+    cd "${BUILD_DIR}/glibc-cross-build"
     CC="${TARGET}-gcc" \
     CXX="${TARGET}-g++" \
     AR="${TARGET}-ar" \
@@ -52,11 +53,13 @@ build() {
 }
 
 check() {
+    cd "${BUILD_DIR}/glibc-cross-build"
     make check
 }
 
 package() {
     # The target sysroot is what the toolchain stage validates.
+    cd "${BUILD_DIR}/glibc-cross-build"
     make DESTDIR="${SYSROOT}" install
     mkdir -p "${PKG_DIR}/usr"
     cp -a "${SYSROOT}/usr/." "${PKG_DIR}/usr/"
