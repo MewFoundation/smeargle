@@ -39,7 +39,6 @@ CONFIGURE_FLAGS=(
     "--with-zlib"
     "--with-zstd"
     "--with-xz"
-    "--with-openssl"
     "--disable-static"
     "--disable-manpages"
     "--host=${TARGET}"
