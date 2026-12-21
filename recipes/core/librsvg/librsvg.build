@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# librsvg package information
+
+NAME="librsvg"
+VERSION="2.56.4"
+RELEASE="1"
+DESCRIPTION="SVG rendering library"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://download.gnome.org/sources/librsvg/2.56/librsvg-${VERSION}.tar.xz"
+CHECKSUM="sha256:ea87fdcf5159348fcb08b14c43e91a9d3d9e45dc2006a875d1711bb65b6740f5"
+
+# Project URL
+URL="https://gitlab.gnome.org/GNOME/librsvg"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "rust"
+    "cargo"
+    "glib"
+    "cairo"
+    "pango"
+    "gdk-pixbuf"
+    "harfbuzz"
+    "freetype"
+    "fontconfig"
+    "libxml2"
+    "gobject-introspection"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "glib"
+    "cairo"
+    "pango"
+    "gdk-pixbuf"
+    "harfbuzz"
+    "freetype"
+    "fontconfig"
+    "libxml2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-gtk-doc"
+    "--disable-introspection"
+    "--disable-vala"
+    "--enable-pixbuf-loader"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
