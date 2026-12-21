@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# oil package information
+
+NAME="oil"
+VERSION="0.24.0"
+RELEASE="1"
+DESCRIPTION="Oils shell (OSH/YSH), a Unix shell for people who use shells"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.oilshell.org/download/oils-for-unix-${VERSION}.tar.gz"
+CHECKSUM="sha256:df4afed94d53b303a782ce0380c393d60f6d21921ef2a25922b400828add98f3"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "readline"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "readline"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--with-readline"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    _build/oils.sh
+}
+
+check() {
+    ./run_test.sh || true
+}
+
+package() {
+    PREFIX=/usr DESTDIR="${PKG_DIR}" ./install
+}
