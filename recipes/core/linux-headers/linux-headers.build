@@ -11,7 +11,7 @@ ARCH="x86_64"
 
 # Sources
 SOURCE="https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${VERSION}.tar.xz"
-CHECKSUM="TODO"
+CHECKSUM="sha256:303079a8250b8f381f82b03f90463d12ac98d4f6b149b761ea75af1323521357"
 
 # Build dependencies (host tools only: make + flex/bison via host)
 BUILD_DEPENDS=(
