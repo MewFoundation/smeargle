@@ -29,19 +29,13 @@ DEPENDS=(
     "openssl"
 )
 
-# Build configuration
-CARGO_BUILD_FLAGS=(
-    "--release"
-    "--locked"
-)
-
 # Build functions
 prepare() {
     cd "${SRC_DIR}"
 }
 
 build() {
-    cargo build "${CARGO_BUILD_FLAGS[@]}"
+    cargo build --release --locked
 }
 
 check() {
