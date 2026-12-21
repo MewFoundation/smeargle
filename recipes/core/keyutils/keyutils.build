@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# keyutils package information
+
+NAME="keyutils"
+VERSION="1.6.1"
+RELEASE="1"
+DESCRIPTION="Linux key management utilities"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://people.redhat.com/~dhowells/keyutils/keyutils-${VERSION}.tar.bz2"
+CHECKSUM="sha256:c8b15722ae51d95b9ad76cc6d49a4c2cc19b0c60f72f61fb9bf43eea7cbd64ce"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make test
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
