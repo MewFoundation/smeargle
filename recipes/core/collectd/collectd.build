@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# collectd package information
+
+NAME="collectd"
+VERSION="6.4.0"
+RELEASE="1"
+DESCRIPTION="System statistics collection daemon"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/collectd/collectd/archive/refs/tags/collectd-${VERSION}.tar.gz"
+CHECKSUM="sha256:f78919e0ff94bc33f4ddaf796e6e73c12f3eabd5e5d7f268c97991c8187d17c1"
+URL="https://collectd.org/"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "libtool"
+    "autoconf"
+    "automake"
+    "flex"
+    "bison"
+    "curl"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "curl"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./build.sh
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
