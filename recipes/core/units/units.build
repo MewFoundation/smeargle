@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# units package information
+
+NAME="units"
+VERSION="2.27"
+RELEASE="1"
+DESCRIPTION="GNU units: converts between different systems of measurement"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+URL="https://www.gnu.org/software/units"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/units/units-${VERSION}.tar.gz"
+CHECKSUM="sha256:e1bbdb09672e7c08eee986749e7a1629eb84a6bdf41f5a2a79d6804444abbe10"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "readline"
+    "ncurses"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "readline"
+    "ncurses"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
