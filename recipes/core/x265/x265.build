@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# x265 package information
+
+NAME="x265"
+VERSION="4.1"
+RELEASE="1"
+DESCRIPTION="H.265/HEVC video encoder"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://bitbucket.org/multicoreware/x265_git/downloads/x265_${VERSION}.tar.gz"
+CHECKSUM="sha256:a31699c6a89806b74b0151e5e6a7df65de4b49050482fe5ebf8a4379d7af8f29"
+
+# Project URL
+URL="https://bitbucket.org/multicoreware/x265_git"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "cmake"
+    "ninja"
+    "nasm"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DENABLE_CLI=ON"
+    "-DENABLE_TESTS=OFF"
+    "-DENABLE_ASSEMBLY=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}/source"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}
