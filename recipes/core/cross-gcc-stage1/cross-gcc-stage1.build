@@ -33,7 +33,8 @@ DEPENDS=()
 
 prepare() {
     # GMP/MPFR/MPC/ISL in-tree: the host may lack the -devel packages.
-    "${SRC_DIR}/contrib/download_prerequisites"
+    cd "${SRC_DIR}"
+    ./contrib/download_prerequisites
     mkdir -p "${BUILD_DIR}/gcc-stage1-build"
     cd "${BUILD_DIR}/gcc-stage1-build"
 }
@@ -65,5 +66,11 @@ check() {
 }
 
 package() {
-    make DESTDIR="${PKG_DIR}" install-gcc install-target-libgcc
+    make DESTDIR="${PKG_DIR}" install
+    # Cross tools live in ${CROSS_PREFIX}; stage them there for the
+    # toolchain stage (PKG_DIR mirrors the absolute prefix path).
+    if [ -n "${CROSS_PREFIX}" ] && [ -d "${PKG_DIR}${CROSS_PREFIX}" ]; then
+        mkdir -p "${CROSS_PREFIX}"
+        cp -a "${PKG_DIR}${CROSS_PREFIX}/." "${CROSS_PREFIX}/"
+    fi
 }

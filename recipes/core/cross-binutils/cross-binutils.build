@@ -53,4 +53,10 @@ check() {
 
 package() {
     make DESTDIR="${PKG_DIR}" install
+    # Cross tools live in ${CROSS_PREFIX}; stage them there for the
+    # toolchain stage (PKG_DIR mirrors the absolute prefix path).
+    if [ -n "${CROSS_PREFIX}" ] && [ -d "${PKG_DIR}${CROSS_PREFIX}" ]; then
+        mkdir -p "${CROSS_PREFIX}"
+        cp -a "${PKG_DIR}${CROSS_PREFIX}/." "${CROSS_PREFIX}/"
+    fi
 }

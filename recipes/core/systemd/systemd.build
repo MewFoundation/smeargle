@@ -24,8 +24,6 @@ BUILD_DEPENDS=(
     "linux-headers"
     "libcap"
     "util-linux"
-    "libmount"
-    "libselinux"
     "xz"
     "zstd"
     "lz4"

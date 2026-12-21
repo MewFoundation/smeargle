@@ -56,5 +56,8 @@ check() {
 }
 
 package() {
-    make DESTDIR="${PKG_DIR}" install
+    # The target sysroot is what the toolchain stage validates.
+    make DESTDIR="${SYSROOT}" install
+    mkdir -p "${PKG_DIR}/usr"
+    cp -a "${SYSROOT}/usr/." "${PKG_DIR}/usr/"
 }
