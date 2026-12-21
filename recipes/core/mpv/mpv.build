@@ -1,0 +1,76 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# mpv package information
+
+NAME="mpv"
+VERSION="0.42.0"
+RELEASE="1"
+DESCRIPTION="Video player based on MPlayer/mplayer2"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/mpv-player/mpv/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd"
+
+# Project URL
+URL="https://mpv.io"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "python"
+    "meson"
+    "ninja"
+    "gcc"
+    "alsa-lib"
+    "libass"
+    "ffmpeg"
+    "libjpeg-turbo"
+    "libdrm"
+    "dbus"
+    "vulkan-headers"
+    "wayland"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "alsa-lib"
+    "libass"
+    "ffmpeg"
+    "libjpeg-turbo"
+    "libdrm"
+    "dbus"
+    "wayland"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-Dprefix=/usr"
+    "-Dbuildtype=release"
+    "-Dlibmpv=true"
+    "-Dgpl=true"
+    "-Dmanpage-build=disabled"
+    "-Djavascript=disabled"
+    "-Dlua=disabled"
+    "-Dcplayer=enabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    ninja -C build -j"${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" ninja -C build install
+}
