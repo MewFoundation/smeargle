@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# apparmor package information
+
+NAME="apparmor"
+VERSION="5.0.2"
+RELEASE="1"
+DESCRIPTION="AppArmor user-space parser and utilities"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://gitlab.com/apparmor/apparmor/-/archive/v${VERSION}/apparmor-v${VERSION}.tar.gz"
+CHECKSUM="sha256:bef45f228c0bde2f80d9630084e56bd8020b3fc4dfa7ee48a6aca585bb5ea0ed"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "flex"
+    "bison"
+    "python"
+    "perl"
+    "gettext"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "python"
+    "perl"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" -C parser
+}
+
+check() {
+    make -C parser check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" -C parser install
+}
