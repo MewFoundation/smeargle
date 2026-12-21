@@ -1,0 +1,63 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# protobuf package information
+
+NAME="protobuf"
+VERSION="37.1"
+RELEASE="1"
+DESCRIPTION="Protocol Buffers: Google's data interchange format (C++ runtime and protoc)"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+URL="https://protobuf.dev"
+
+# Sources
+SOURCE="https://github.com/protocolbuffers/protobuf/releases/download/v${VERSION}/protobuf-${VERSION}.tar.gz"
+CHECKSUM="sha256:860ce50b453364b758cec7edd13d9adbb999e00eca5a535bc5bbe5c0d2e7cb61"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "make"
+    "pkgconf"
+    "zlib"
+    "abseil-cpp"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+    "abseil-cpp"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-Dprotobuf_BUILD_TESTS=OFF"
+    "-Dprotobuf_BUILD_EXAMPLES=OFF"
+    "-Dprotobuf_BUILD_CONFORMANCE=OFF"
+    "-Dprotobuf_INSTALL=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}
