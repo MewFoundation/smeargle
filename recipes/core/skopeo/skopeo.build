@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# skopeo package information
+
+NAME="skopeo"
+VERSION="1.25.2"
+RELEASE="1"
+DESCRIPTION="Work with container images and container image registries"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+URL="https://github.com/containers/skopeo"
+
+# Sources
+SOURCE="https://github.com/containers/skopeo/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:d2ebe154195934908e2dd8d992bfda5dc554e1f5d8586c49b6a931fd69563d24"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "go"
+    "pkgconf"
+    "glib"
+    "libseccomp"
+    "libcap"
+    "btrfs-progs"
+    "gpgme"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "glib"
+    "libseccomp"
+    "libcap"
+    "btrfs-progs"
+    "gpgme"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" bin/skopeo
+}
+
+check() {
+    make test-unit
+}
+
+package() {
+    install -D -m 755 bin/skopeo "${PKG_DIR}/usr/bin/skopeo"
+    install -D -m 644 default-policy.json "${PKG_DIR}/etc/containers/policy.json"
+    install -D -m 644 default.yaml "${PKG_DIR}/etc/containers/registries.yaml"
+}
