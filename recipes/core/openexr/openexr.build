@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# openexr package information
+
+NAME="openexr"
+VERSION="3.5.5"
+RELEASE="1"
+DESCRIPTION="High dynamic-range (HDR) image file format library and tools"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/AcademySoftwareFoundation/openexr/releases/download/v${VERSION}/openexr-${VERSION}.tar.gz"
+CHECKSUM="sha256:66699e84a31fb787461f0fdbeff7507479ae4096119d3a12670f9baedb8288eb"
+
+# Project URL
+URL="https://www.openexr.com/"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "ninja"
+    "pkgconf"
+    "imath"
+    "zstd"
+    "libdeflate"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "imath"
+    "zstd"
+    "libdeflate"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_INSTALL_LIBDIR=lib"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DOPENEXR_BUILD_TOOLS=ON"
+    "-DOPENEXR_INSTALL_TOOLS=ON"
+    "-DOPENEXR_BUILD_EXAMPLES=OFF"
+    "-DOPENEXR_BUILD_PYTHON=OFF"
+    "-DOPENEXR_INSTALL_DOCS=OFF"
+    "-DOPENEXR_FORCE_INTERNAL_IMATH=OFF"
+    "-DOPENEXR_FORCE_INTERNAL_DEFLATE=OFF"
+    "-DOPENEXR_FORCE_INTERNAL_ZSTD=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}
