@@ -35,7 +35,7 @@ DEPENDS=()
 prepare() {
     # GMP/MPFR/MPC/ISL in-tree: the host may lack the -devel packages.
     cd "${SRC_DIR}"
-    ./contrib/download_prerequisites
+    TAR_OPTIONS="--no-same-owner" ./contrib/download_prerequisites
     mkdir -p "${BUILD_DIR}/gcc-final-build"
     cd "${BUILD_DIR}/gcc-final-build"
 }
