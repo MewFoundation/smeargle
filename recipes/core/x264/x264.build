@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# x264 package information
+
+NAME="x264"
+VERSION="stable"
+RELEASE="1"
+DESCRIPTION="Free library for encoding H264/AVC video streams"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://code.videolan.org/videolan/x264/-/archive/stable/x264-stable.tar.gz"
+CHECKSUM="sha256:1108b94cd4c6943bc569afff1f8ec8c6034594a80d2baebc2b043bb438847485"
+
+# Project URL
+URL="https://www.videolan.org/developers/x264.html"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "make"
+    "nasm"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--enable-shared"
+    "--disable-opencl"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    ./x264 --version
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
