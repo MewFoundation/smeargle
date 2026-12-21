@@ -10,8 +10,8 @@ LICENSE="GPL-2.0-only AND LGPL-2.1-or-later"
 ARCH="x86_64"
 
 # Sources
-SOURCE="https://github.com/systemd/systemd-stable/archive/refs/tags/v${VERSION}.tar.gz"
-CHECKSUM="sha256:TODO"
+SOURCE="https://github.com/systemd/systemd/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:1ac656c61e595cc6e653883d554caadd2053f323d9065c0daff69f83368b120c"
 
 # Build dependencies
 BUILD_DEPENDS=(
