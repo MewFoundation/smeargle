@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# checkpolicy package information
+
+NAME="checkpolicy"
+VERSION="3.12.1"
+RELEASE="1"
+DESCRIPTION="SELinux policy compiler and policy checker"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/SELinuxProject/selinux/releases/download/v${VERSION}/checkpolicy-${VERSION}.tar.gz"
+CHECKSUM="sha256:5f5767f431e7f97b0c1b5d66151e132254ce8c62906c13bdc284b22b915ac55d"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "flex"
+    "bison"
+    "libsepol"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libsepol"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" all
+}
+
+check() {
+    make test
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
