@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# Final cross GCC: C and C++ for the MewOS target, linked against the
+# cross-built target glibc in the sysroot.
+
+NAME="cross-gcc"
+VERSION="16.2.0"
+RELEASE="1"
+DESCRIPTION="Final cross GCC for x86_64-mewos-linux-gnu (C and C++)"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/gcc/gcc-${VERSION}/gcc-${VERSION}.tar.xz"
+CHECKSUM="TODO"
+
+# Built against the stage-1 compiler and target glibc.
+BUILD_DEPENDS=(
+    "cross-gcc-stage1"
+    "cross-glibc"
+    "binutils"
+    "make"
+    "gmp"
+    "mpfr"
+    "mpc"
+    "zlib"
+    "zstd"
+)
+
+# Cross tools are not installed into the target rootfs.
+DEPENDS=()
+
+# Build configuration
+
+prepare() {
+    mkdir -p "${BUILD_DIR}/gcc-final-build"
+    cd "${BUILD_DIR}/gcc-final-build"
+}
+
+build() {
+    "${SRC_DIR}/configure" \
+        --prefix="${CROSS_PREFIX}" \
+        --target="${TARGET}" \
+        --with-sysroot="${SYSROOT}" \
+        --enable-languages=c,c++ \
+        --disable-multilib \
+        --disable-nls \
+        --enable-shared \
+        --enable-threads=posix \
+        --enable-__cxa_atexit \
+        --enable-gnu-unique-object \
+        --enable-linker-build-id \
+        --with-system-zlib \
+        --with-build-sysroot="${SYSROOT}"
+
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check-gcc check-c++
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
