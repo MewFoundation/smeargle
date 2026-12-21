@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# nushell package information
+
+NAME="nushell"
+VERSION="0.118.0"
+RELEASE="1"
+DESCRIPTION="A new type of shell"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/nushell/nushell/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:0f9513a044e75503b6b34302f12812886d95d260febd4e0c2bbff0060bfb544b"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "rust"
+    "cargo"
+    "pkgconf"
+    "openssl"
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+)
+
+# Build configuration
+CARGO_BUILD_FLAGS=(
+    "--release"
+    "--locked"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cargo build "${CARGO_BUILD_FLAGS[@]}"
+}
+
+check() {
+    cargo test --release --locked
+}
+
+package() {
+    install -Dm755 "target/release/nu" "${PKG_DIR}/usr/bin/nu"
+}
