@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# postgresql package information
+
+NAME="postgresql"
+VERSION="18.7"
+RELEASE="1"
+DESCRIPTION="An advanced open source object-relational database management system"
+LICENSE="PostgreSQL"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.postgresql.org/pub/source/v${VERSION}/postgresql-${VERSION}.tar.bz2"
+CHECKSUM="sha256:441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd"
+
+URL="https://www.postgresql.org/"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "readline"
+    "zlib"
+    "openssl"
+    "libxml2"
+    "icu"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "readline"
+    "zlib"
+    "openssl"
+    "libxml2"
+    "icu"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--with-openssl"
+    "--with-libxml"
+    "--with-icu"
+    "--with-system-tzdata=/usr/share/zoneinfo"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}" world
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install-world
+}
