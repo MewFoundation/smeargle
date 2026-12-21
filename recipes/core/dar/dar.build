@@ -1,0 +1,76 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# dar package information
+
+NAME="dar"
+VERSION="2.8.6"
+RELEASE="1"
+DESCRIPTION="Disk archive: a robust archiver for backup and incremental snapshots"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+URL="http://dar.linux.free.fr"
+
+# Sources
+SOURCE="https://downloads.sourceforge.net/project/dar/dar/${VERSION}/dar-${VERSION}.tar.gz"
+CHECKSUM="sha256:d56caeb6c86f751cb454d8fef45f3daecc508f208290d9f51e8c75bba5dc46c5"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "zlib"
+    "bzip2"
+    "xz"
+    "zstd"
+    "lz4"
+    "lzo"
+    "libgcrypt"
+    "libgpg-error"
+    "attr"
+    "acl"
+    "e2fsprogs"
+    "openssl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "gcc-libs"
+    "zlib"
+    "bzip2"
+    "xz"
+    "zstd"
+    "lz4"
+    "lzo"
+    "libgcrypt"
+    "libgpg-error"
+    "attr"
+    "acl"
+    "openssl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
