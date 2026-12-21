@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# couchdb package information
+
+NAME="couchdb"
+VERSION="3.5.4"
+RELEASE="1"
+DESCRIPTION="A document-oriented NoSQL database that uses JSON to store data and JavaScript as its query language"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://downloads.apache.org/couchdb/source/${VERSION}/apache-couchdb-${VERSION}.tar.gz"
+CHECKSUM="sha256:cb673af5621bb945d6dd72ab2b63513fb859b5dbf139957c77831ff79fb16ca4"
+
+URL="https://couchdb.apache.org/"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "erlang"
+    "icu"
+    "spidermonkey"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "erlang"
+    "icu"
+    "spidermonkey"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-docs"
+    "--disable-fauxton"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}" release
+}
+
+check() {
+    make check
+}
+
+package() {
+    mkdir -p "${PKG_DIR}/usr/lib/couchdb" "${PKG_DIR}/var/lib/couchdb" "${PKG_DIR}/var/log/couchdb"
+    cp -a rel/couchdb/* "${PKG_DIR}/usr/lib/couchdb/"
+}
