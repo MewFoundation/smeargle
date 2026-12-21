@@ -1,0 +1,74 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# exiv2 package information
+
+NAME="exiv2"
+VERSION="0.28.9"
+RELEASE="1"
+DESCRIPTION="C++ library and command line utility for managing image metadata"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/Exiv2/exiv2/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:700b76b97695b2fab4ef8c79619c68ae57d09e0c130724791cafbd39e0eb4aef"
+
+# Project URL
+URL="https://exiv2.org/"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "ninja"
+    "pkgconf"
+    "zlib"
+    "expat"
+    "brotli"
+    "inih"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+    "expat"
+    "brotli"
+    "inih"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_INSTALL_LIBDIR=lib"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DEXIV2_BUILD_EXIV2_COMMAND=ON"
+    "-DEXIV2_BUILD_SAMPLES=OFF"
+    "-DEXIV2_BUILD_UNIT_TESTS=OFF"
+    "-DEXIV2_ENABLE_XMP=ON"
+    "-DEXIV2_ENABLE_PNG=ON"
+    "-DEXIV2_ENABLE_BMFF=ON"
+    "-DEXIV2_ENABLE_BROTLI=ON"
+    "-DEXIV2_ENABLE_VIDEO=OFF"
+    "-DEXIV2_ENABLE_NLS=OFF"
+    "-DEXIV2_ENABLE_WEBREADY=OFF"
+    "-DEXIV2_ENABLE_INIH=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ./build/bin/exiv2 --version
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}
