@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# pinentry package information
+
+NAME="pinentry"
+VERSION="1.3.3"
+RELEASE="1"
+DESCRIPTION="Collection of passphrase entry dialogs for GnuPG"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://gnupg.org/ftp/gcrypt/pinentry/pinentry-${VERSION}.tar.bz2"
+CHECKSUM="sha256:c2970f16d6afb66ecddfca767d743936c86239bff936eed7fd7597a678414b63"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "libgpg-error"
+    "libassuan"
+    "ncurses"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libgpg-error"
+    "libassuan"
+    "ncurses"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--enable-pinentry-curses"
+    "--disable-pinentry-emacs"
+    "--disable-pinentry-gtk2"
+    "--disable-pinentry-qt"
+    "--disable-pinentry-fltk"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
