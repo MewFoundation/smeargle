@@ -51,6 +51,22 @@
     "BUILD_DEPENDS": {
       "type": "array",
       "items": { "type": "string" }
+    },
+    "URL": {
+      "type": "string",
+      "format": "uri"
+    },
+    "CONFIGURE_FLAGS": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "OPTIONS": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "DISABLE_OPTIONS": {
+      "type": "array",
+      "items": { "type": "string" }
     }
   },
   "additionalProperties": false
