@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libraw package information
+
+NAME="libraw"
+VERSION="0.21.5"
+RELEASE="1"
+DESCRIPTION="Library for reading and processing RAW files from digital cameras"
+LICENSE="CDDL-1.0 OR LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.libraw.org/data/LibRaw-${VERSION}.tar.gz"
+CHECKSUM="sha256:a74a2e68303d3b9219f82318f935b28c5c4abd7f2c9f7dbf8faa4997c9038305"
+
+# Project URL
+URL="https://www.libraw.org/"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "zlib"
+    "libjpeg-turbo"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+    "libjpeg-turbo"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--disable-jasper"
+    "--disable-lcms"
+    "--enable-zlib"
+    "--enable-jpeg"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    ./bin/raw-identify -v
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
