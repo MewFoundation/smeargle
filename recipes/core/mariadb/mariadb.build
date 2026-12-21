@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# mariadb package information
+
+NAME="mariadb"
+VERSION="11.8.10"
+RELEASE="1"
+DESCRIPTION="A community-developed fork of the MySQL relational database management system"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://archive.mariadb.org/mariadb-11.8/source/mariadb-${VERSION}.tar.gz"
+CHECKSUM="sha256:77d62a86477d5b836da960f5228eb4e13458692ab775f2ad95d55fd4a4d3b117"
+
+URL="https://mariadb.org/"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "cmake"
+    "ncurses"
+    "bison"
+    "libevent"
+    "zlib"
+    "openssl"
+    "pcre2"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "ncurses"
+    "libevent"
+    "zlib"
+    "openssl"
+    "pcre2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DSYSCONFDIR=/etc"
+    "-DMYSQL_DATADIR=/var/lib/mysql"
+    "-DWITHOUT_MROONGA=ON"
+    "-DWITH_UNIT_TESTS=OFF"
+    "-DWITH_SSL=system"
+    "-DWITH_ZLIB=system"
+    "-DWITH_PCRE=system"
+    "-DINSTALL_SYSCONFDIR=/etc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake . "${CONFIGURE_FLAGS[@]}"
+    cmake --build . -j"${BUILD_JOBS}"
+}
+
+check() {
+    ctest --output-on-failure
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install .
+}
