@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# Linux kernel API headers installed into the target sysroot.
+
+NAME="linux-headers"
+VERSION="6.19"
+RELEASE="1"
+DESCRIPTION="Linux kernel API headers for x86_64-mewos-linux-gnu"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${VERSION}.tar.xz"
+CHECKSUM="TODO"
+
+# Build dependencies (host tools only: make + flex/bison via host)
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "flex"
+    "bison"
+    "perl"
+)
+
+# Headers are provided by glibc's sysroot; nothing to install at runtime.
+DEPENDS=()
+
+# Build configuration
+
+prepare() {
+    cd "${SRC_DIR}"
+    make mrproper
+}
+
+build() {
+    make ARCH=x86 INSTALL_HDR_PATH="${SYSROOT}/usr" headers_install -j"${BUILD_JOBS}"
+}
+
+check() {
+    # headers_install is its own verification; no test suite exists.
+    true
+}
+
+package() {
+    mkdir -p "${PKG_DIR}/usr/include"
+    cp -r "${SYSROOT}/usr/include/." "${PKG_DIR}/usr/include/"
+}
