@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# monitoring-plugins package information
+
+NAME="monitoring-plugins"
+VERSION="3.0.3"
+RELEASE="1"
+DESCRIPTION="Standard monitoring plugins for Nagios-compatible systems"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.monitoring-plugins.org/download/monitoring-plugins-${VERSION}.tar.gz"
+CHECKSUM="sha256:a1df32ef4791defd5418907b54be1549c81598fd02e339c4595d2d26107b3280"
+URL="https://www.monitoring-plugins.org/"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "openssl"
+    "curl"
+    "gettext"
+    "procps-ng"
+    "util-linux"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "curl"
+    "util-linux"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--libexecdir=/usr/lib/monitoring-plugins"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
