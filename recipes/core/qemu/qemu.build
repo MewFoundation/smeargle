@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# qemu package information
+
+NAME="qemu"
+VERSION="10.2.4"
+RELEASE="1"
+DESCRIPTION="Generic and open source machine emulator and virtualizer"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+URL="https://www.qemu.org"
+
+# Sources
+SOURCE="https://download.qemu.org/qemu-${VERSION}.tar.xz"
+CHECKSUM="sha256:821b545b92f165e57dddccac5077d76d4d436a226595b8813ad59306bbfd0746"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "python"
+    "meson"
+    "ninja"
+    "glib"
+    "pixman"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "glib"
+    "pixman"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--disable-werror"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
