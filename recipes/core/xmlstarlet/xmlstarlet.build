@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# xmlstarlet package information
+
+NAME="xmlstarlet"
+VERSION="1.6.1"
+RELEASE="1"
+DESCRIPTION="Command line XML toolkit for transforming, querying, validating and editing XML"
+LICENSE="MIT"
+ARCH="x86_64"
+
+URL="https://xmlstar.sourceforge.net"
+
+# Sources
+SOURCE="https://sourceforge.net/projects/xmlstar/files/xmlstarlet-${VERSION}/xmlstarlet-${VERSION}.tar.gz/download"
+CHECKSUM="sha256:15d838c4f3375332fd95554619179b69e4ec91418a3a5296e7c631b7ed19e7ca"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "libxml2"
+    "libxslt"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libxml2"
+    "libxslt"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--disable-static-libs"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
