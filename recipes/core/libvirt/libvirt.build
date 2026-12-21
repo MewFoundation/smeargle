@@ -1,0 +1,86 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libvirt package information
+
+NAME="libvirt"
+VERSION="11.10.0"
+RELEASE="1"
+DESCRIPTION="Toolkit to manage virtualization platforms"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+URL="https://www.libvirt.org"
+
+# Sources
+SOURCE="https://libvirt.org/sources/libvirt-${VERSION}.tar.xz"
+CHECKSUM="sha256:66154fee836235678b712676b2589c45f66e3d6a8721ee0697c9f20a66cad0d8"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "meson"
+    "ninja"
+    "python"
+    "glib"
+    "libxml2"
+    "libxslt"
+    "gnutls"
+    "libnl"
+    "libtirpc"
+    "libssh"
+    "yajl"
+    "audit"
+    "libcap-ng"
+    "device-mapper"
+    "libaio"
+    "polkit"
+    "fuse"
+    "gettext"
+    "perl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "glib"
+    "libxml2"
+    "gnutls"
+    "libnl"
+    "libtirpc"
+    "libssh"
+    "yajl"
+    "audit"
+    "libcap-ng"
+    "device-mapper"
+    "libaio"
+    "polkit"
+    "fuse"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "-Dsystem=disabled"
+    "-Ddriver_remote=enabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}
