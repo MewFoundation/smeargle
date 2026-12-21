@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# mutt package information
+
+NAME="mutt"
+VERSION="2.4.1"
+RELEASE="1"
+DESCRIPTION="A small but powerful text-based MUA (mail user agent)"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="http://deb.debian.org/debian/pool/main/m/mutt/mutt_${VERSION}.orig.tar.gz"
+CHECKSUM="sha256:5624321f0b1cc1eff6cab9ef08f25954ff64c51b33d4bf3b99484cf1edd8cfff"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "openssl"
+    "ncurses"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "ncurses"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--with-mailpath=/var/mail"
+    "--with-ssl"
+    "--enable-imap"
+    "--enable-pop"
+    "--enable-smtp"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
