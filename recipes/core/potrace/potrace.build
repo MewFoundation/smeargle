@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# potrace package information
+
+NAME="potrace"
+VERSION="1.16"
+RELEASE="1"
+DESCRIPTION="Transform bitmaps into vector graphics"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://potrace.sourceforge.net/download/${VERSION}/potrace-${VERSION}.tar.gz"
+CHECKSUM="sha256:be8248a17dedd6ccbaab2fcc45835bb0502d062e40fbded3bc56028ce5eb7acc"
+
+# Project URL
+URL="https://potrace.sourceforge.net/"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--with-libpotrace"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
