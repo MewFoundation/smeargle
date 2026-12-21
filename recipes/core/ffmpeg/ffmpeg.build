@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# ffmpeg package information
+
+NAME="ffmpeg"
+VERSION="9.1"
+RELEASE="1"
+DESCRIPTION="Complete solution to record, convert and stream audio and video"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ffmpeg.org/releases/ffmpeg-${VERSION}.tar.xz"
+CHECKSUM="sha256:1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433"
+
+# Project URL
+URL="https://ffmpeg.org"
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "pkgconf"
+    "make"
+    "nasm"
+    "xz"
+    "zlib"
+    "bzip2"
+    "libass"
+    "libvorbis"
+    "libtheora"
+    "libvpx"
+    "libwebp"
+    "aom"
+    "dav1d"
+    "lame"
+    "opengl-headers"
+    "vaapi-headers"
+    "vdpau-headers"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "xz"
+    "zlib"
+    "bzip2"
+    "libass"
+    "libvorbis"
+    "libtheora"
+    "libvpx"
+    "libwebp"
+    "aom"
+    "dav1d"
+    "lame"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--enable-shared"
+    "--disable-static"
+    "--disable-debug"
+    "--disable-doc"
+    "--enable-gpl"
+    "--enable-version3"
+    "--enable-libass"
+    "--enable-libvorbis"
+    "--enable-libtheora"
+    "--enable-libvpx"
+    "--enable-libwebp"
+    "--enable-libaom"
+    "--enable-libdav1d"
+    "--enable-libmp3lame"
+    "--enable-vaapi"
+    "--enable-vdpau"
+    "--enable-opengl"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
