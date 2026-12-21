@@ -48,6 +48,9 @@ CONFIGURE_FLAGS=(
 # Build functions
 prepare() {
     cd "${SRC_DIR}"
+    # Tarball build-aux entries are symlinks into automake-1.17; refresh
+    # them with the host autotools so configure finds its helpers.
+    autoreconf -fi
 }
 
 build() {
