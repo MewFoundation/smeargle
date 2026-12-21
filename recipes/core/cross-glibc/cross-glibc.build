@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# Target glibc built against the stage-1 cross compiler and kernel
+# headers, installed into the target sysroot.
+
+NAME="cross-glibc"
+VERSION="2.44"
+RELEASE="1"
+DESCRIPTION="GNU C Library for x86_64-mewos-linux-gnu (cross-built)"
+LICENSE="GPL-2.0-or-later AND LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/glibc/glibc-${VERSION}.tar.bz2"
+CHECKSUM="sha256:9274ae8ffa5ddbaf91fd6168ab52d1332d591649b9a29d9c7a740237b5f1bb9f"
+
+# Built against the stage-1 cross toolchain.
+BUILD_DEPENDS=(
+    "cross-gcc-stage1"
+    "linux-headers"
+    "make"
+    "python"
+    "bison"
+)
+
+# Runtime dependency of everything target-side; the rootfs copy comes
+# from the native glibc recipe.
+DEPENDS=()
+
+# Build configuration
+
+prepare() {
+    mkdir -p "${BUILD_DIR}/glibc-cross-build"
+    cd "${BUILD_DIR}/glibc-cross-build"
+}
+
+build() {
+    CC="${TARGET}-gcc" \
+    CXX="${TARGET}-g++" \
+    AR="${TARGET}-ar" \
+    RANLIB="${TARGET}-ranlib" \
+    "${SRC_DIR}/configure" \
+        --prefix=/usr \
+        --host="${TARGET}" \
+        --with-headers="${SYSROOT}/usr/include" \
+        --with-binutils="${CROSS_PREFIX}/bin" \
+        --disable-multilib \
+        --disable-werror \
+        --enable-kernel=6.19
+
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}
