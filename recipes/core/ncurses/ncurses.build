@@ -52,4 +52,7 @@ check() {
 
 package() {
     make DESTDIR="${PKG_DIR}" install
+    # The wide-character build is the system curses; provide the
+    # conventional narrow name too (packages link -lncurses).
+    ln -sf libncursesw.so "${PKG_DIR}/usr/lib/libncurses.so"
 }
