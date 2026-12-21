@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# restic package information
+
+NAME="restic"
+VERSION="0.20.0"
+RELEASE="1"
+DESCRIPTION="Fast, secure, efficient backup program"
+LICENSE="BSD-2-Clause"
+ARCH="x86_64"
+
+URL="https://restic.net"
+
+# Sources
+SOURCE="https://github.com/restic/restic/releases/download/v${VERSION}/restic-${VERSION}.tar.gz"
+CHECKSUM="sha256:7def5bbe05e62640f7b030b865b6f304701fd876f7836f5a6a603b56e1f4e30a"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "go"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cd "${SRC_DIR}"
+    export GOFLAGS="-mod=mod"
+    export GOPROXY=off
+    go run build.go
+}
+
+check() {
+    cd "${SRC_DIR}"
+    export GOFLAGS="-mod=mod"
+    export GOPROXY=off
+    go test ./cmd/... ./internal/...
+}
+
+package() {
+    cd "${SRC_DIR}"
+    install -Dm755 restic "${PKG_DIR}/usr/bin/restic"
+    install -Dm644 doc/man/restic.1 "${PKG_DIR}/usr/share/man/man1/restic.1"
+}
