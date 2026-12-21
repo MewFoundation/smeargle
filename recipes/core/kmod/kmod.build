@@ -66,6 +66,7 @@ prepare() {
         fi
     done
     # Makefile.am includes the gtk-doc makefile fragment unconditionally.
+    rm -f gtk-doc.make libkmod/docs/gtk-doc.make
     : > gtk-doc.make
     : > libkmod/docs/gtk-doc.make
     # Regenerate with the host's autotools so libtool versions match.
