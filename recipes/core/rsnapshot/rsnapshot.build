@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# rsnapshot package information
+
+NAME="rsnapshot"
+VERSION="1.5.1"
+RELEASE="1"
+DESCRIPTION="Filesystem snapshot utility based on rsync"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+URL="https://rsnapshot.org"
+
+# Sources
+SOURCE="https://github.com/rsnapshot/rsnapshot/releases/download/${VERSION}/rsnapshot-${VERSION}.tar.gz"
+CHECKSUM="sha256:8f6af8046ee6b0293b26389d08cb6950c7f7ddfffc1f74eefcb087bd49d44f62"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "perl"
+    "rsync"
+    "autoconf"
+    "automake"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "perl"
+    "rsync"
+    "openssh"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+    autoreconf -fi
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make test
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+    install -Dm644 rsnapshot.conf.default "${PKG_DIR}/etc/rsnapshot.conf.default"
+}
