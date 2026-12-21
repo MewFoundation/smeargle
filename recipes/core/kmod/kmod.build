@@ -48,9 +48,14 @@ CONFIGURE_FLAGS=(
 # Build functions
 prepare() {
     cd "${SRC_DIR}"
-    # Tarball build-aux entries are symlinks into automake-1.17; refresh
-    # them with the host autotools so configure finds its helpers.
-    autoreconf -fi
+    # Tarball build-aux entries are symlinks into automake-1.17; replace
+    # broken ones with the host automake's copies.
+    for helper in config.guess config.sub install-sh compile missing depcomp; do
+        if [ -L "build-aux/${helper}" ] && [ ! -e "build-aux/${helper}" ]; then
+            rm -f "build-aux/${helper}"
+            cp /usr/share/automake-*/"${helper}" "build-aux/${helper}"
+        fi
+    done
 }
 
 build() {
