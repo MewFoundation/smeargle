@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# borgbackup package information
+
+NAME="borgbackup"
+VERSION="1.4.5"
+RELEASE="1"
+DESCRIPTION="Deduplicating backup program with compression and authenticated encryption"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+URL="https://www.borgbackup.org"
+
+# Sources
+SOURCE="https://github.com/borgbackup/borg/releases/download/${VERSION}/borgbackup-${VERSION}.tar.gz"
+CHECKSUM="sha256:4f9a5fe584c504b15485841236750dea16aa7cd2ddbc4a594e9d2ce5c49c4508"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "python"
+    "gcc"
+    "make"
+    "pkgconf"
+    "openssl"
+    "lz4"
+    "zstd"
+    "libb2"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "python"
+    "openssl"
+    "lz4"
+    "zstd"
+    "libb2"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cd "${SRC_DIR}"
+    python -m build --wheel --no-isolation
+}
+
+check() {
+    cd "${SRC_DIR}"
+    python -m pytest -x src/borg/testsuite
+}
+
+package() {
+    cd "${SRC_DIR}"
+    python -m installer --destdir "${PKG_DIR}" dist/*.whl
+}
