@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# atari800 package information
+
+NAME="atari800"
+VERSION="5.2.0"
+RELEASE="1"
+DESCRIPTION="Atari 800/800XL/130XE/5200 emulator (ncurses video)"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/atari800/atari800/archive/refs/tags/ATARI800_${VERSION//./_}.tar.gz"
+CHECKSUM="sha256:270d41276143130c3f34599f38c06d67bb9a5d420621b5f56ef950ca344ee115"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "autoconf"
+    "automake"
+    "ncurses"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "ncurses"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--with-video=ncurses"
+    "--with-sound=no"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+    ./autogen.sh
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    test -x ./src/atari800
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

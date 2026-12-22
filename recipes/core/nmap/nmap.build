@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# nmap package information
+
+NAME="nmap"
+VERSION="7.95"
+RELEASE="1"
+DESCRIPTION="Network exploration and security auditing tool"
+LICENSE="NPSL"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://nmap.org/dist/nmap-${VERSION}.tar.bz2"
+CHECKSUM="sha256:e14ab530e47b5afd88f1c8a2bac7f89cd8fe6b478e22d255c5b9bddb7a1c5778"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "libpcap"
+    "openssl"
+    "zlib"
+    "lua"
+    "libssh2"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libpcap"
+    "openssl"
+    "zlib"
+    "lua"
+    "libssh2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--without-zenmap"
+    "--without-ndiff"
+    "--with-libpcap=/usr"
+    "--with-liblua=/usr"
+    "--with-libssh2=/usr"
+    "--with-libz=/usr"
+    "--with-openssl=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

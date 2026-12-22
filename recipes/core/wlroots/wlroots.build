@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# wlroots package information
+
+NAME="wlroots"
+VERSION="0.19.0"
+RELEASE="1"
+DESCRIPTION="Modular Wayland compositor library"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://gitlab.freedesktop.org/wlroots/wlroots/-/releases/${VERSION}/downloads/wlroots-${VERSION}.tar.gz"
+CHECKSUM="sha256:aefb0fe2633b0aad1d66123b2f41afab004fb625e2a7790492cdd39a805cac91"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "wayland"
+    "wayland-protocols"
+    "libdrm"
+    "libinput"
+    "libxkbcommon"
+    "pixman"
+    "seatd"
+    "hwdata"
+    "libglvnd"
+    "libxcb"
+    "libx11"
+    "systemd"
+    "libevdev"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "wayland"
+    "wayland-protocols"
+    "libdrm"
+    "libinput"
+    "libxkbcommon"
+    "pixman"
+    "seatd"
+    "hwdata"
+    "libglvnd"
+    "systemd"
+    "libevdev"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dxwayland=disabled"
+    "-Dxcb-errors=disabled"
+    "-Dexamples=false"
+    "-Drenderers=gles2,vulkan"
+    "-Dallocators=gbm"
+    "-Dbackends=drm,libinput,x11"
+    "-Dsession=enabled"
+    "-Dcolor-management=enabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

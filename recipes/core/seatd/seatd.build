@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# seatd package information
+
+NAME="seatd"
+VERSION="0.9.1"
+RELEASE="1"
+DESCRIPTION="A minimal seat management daemon"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://git.sr.ht/~kennylevinsen/seatd/archive/${VERSION}.tar.gz"
+CHECKSUM="sha256:819979c922a0be258aed133d93920bce6a3d3565a60588d6d372ce9db2712cd3"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "scdoc"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dlibseat-builtin=enabled"
+    "-Dlibseat-logind=systemd"
+    "-Dserver=enabled"
+    "-Dexamples=disabled"
+    "-Dman-pages=enabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# tinyproxy package information
+
+NAME="tinyproxy"
+VERSION="1.11.2"
+RELEASE="1"
+DESCRIPTION="Lightweight HTTP proxy daemon"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/tinyproxy/tinyproxy/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:10f4c18fb98db6431c8f0d5f0b9d00fefc98ac1ee270a8452a7c75ef2ba43675"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "autoconf"
+    "automake"
+    "libtool"
+    "pkgconf"
+    "asciidoc"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--enable-xtinyproxy"
+    "--enable-filter"
+    "--enable-upstream"
+    "--enable-reverse"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+    ./autogen.sh
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

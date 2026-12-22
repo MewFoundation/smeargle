@@ -1,0 +1,101 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# gst-plugins-bad package information
+
+NAME="gst-plugins-bad"
+VERSION="1.26.4"
+RELEASE="1"
+DESCRIPTION="GStreamer bad plug-ins"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://gstreamer.freedesktop.org/src/gst-plugins-bad/gst-plugins-bad-${VERSION}.tar.xz"
+CHECKSUM="sha256:33dba95ed3933b742e4eac22063cdb81e14d54dc4cdd354a0000517273012661"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "gstreamer"
+    "gst-plugins-base"
+    "orc"
+    "libxml2"
+    "openssl"
+    "libdrm"
+    "wayland"
+    "wayland-protocols"
+    "libva"
+    "opus"
+    "libpng"
+    "libjpeg-turbo"
+    "libsndfile"
+    "libusb"
+    "bluez"
+    "libx11"
+    "libxext"
+    "libxfixes"
+    "libxdamage"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "gstreamer"
+    "gst-plugins-base"
+    "orc"
+    "libxml2"
+    "openssl"
+    "libdrm"
+    "wayland"
+    "libva"
+    "opus"
+    "libpng"
+    "libjpeg-turbo"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dintrospection=disabled"
+    "-Ddoc=disabled"
+    "-Dtests=disabled"
+    "-Dexamples=disabled"
+    "-Dauto_features=disabled"
+    "-Dva=enabled"
+    "-Dkms=enabled"
+    "-Dwaylandsink=enabled"
+    "-Dopusparse=enabled"
+    "-Dvideoparsers=enabled"
+    "-Dmpegtsdemux=enabled"
+    "-Dmpegtsmux=enabled"
+    "-Ddash=enabled"
+    "-Dhls=enabled"
+    "-Ddtls=enabled"
+    "-Dsrtp=enabled"
+    "-Dwebrtc=disabled"
+    "-Dvulkan=disabled"
+    "-Dopenexr=disabled"
+    "-Dopencv=disabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

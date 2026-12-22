@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# quickjs package information
+
+NAME="quickjs"
+VERSION="2025-04-26"
+RELEASE="1"
+DESCRIPTION="QuickJS Javascript engine"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://bellard.org/quickjs/quickjs-${VERSION}.tar.xz"
+CHECKSUM="sha256:2f20074c25166ef6f781f381c50d57b502cb85d470d639abccebbef7954c83bf"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make PREFIX=/usr -j"${BUILD_JOBS}"
+}
+
+check() {
+    make test
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

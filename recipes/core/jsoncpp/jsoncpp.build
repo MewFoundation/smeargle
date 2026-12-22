@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# jsoncpp package information
+
+NAME="jsoncpp"
+VERSION="1.9.6"
+RELEASE="1"
+DESCRIPTION="JSON parser and generator for C++"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/open-source-parsers/jsoncpp/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:f93b6dd7ce796b13d02c108bc9f79812245a82e577581c4c9aabe57075c90ea2"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "cmake"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DBUILD_STATIC_LIBS=OFF"
+    "-DJSONCPP_WITH_TESTS=OFF"
+    "-DJSONCPP_WITH_POST_BUILD_UNITTEST=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

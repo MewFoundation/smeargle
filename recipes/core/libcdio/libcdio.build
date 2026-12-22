@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libcdio package information
+
+NAME="libcdio"
+VERSION="2.1.0"
+RELEASE="1"
+DESCRIPTION="CD-ROM access and control library"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/libcdio/libcdio-${VERSION}.tar.bz2"
+CHECKSUM="sha256:8550e9589dbd594bfac93b81ecf129b1dc9d0d51e90f9696f1b2f9b2af32712b"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "ncurses"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "ncurses"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--disable-cxx"
+    "--without-libcdio-paranoia"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

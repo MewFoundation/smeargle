@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# nng package information
+
+NAME="nng"
+VERSION="1.10.1"
+RELEASE="1"
+DESCRIPTION="Nanomsg next-generation messaging library"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/nanomsg/nng/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:a05936a64851809ea4b6d4d96d80f2a1b815ef14d6c4f6dd2c8716bd38dd1822"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "cmake"
+    "mbedtls"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "mbedtls"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DNNG_ENABLE_TLS=ON"
+    "-DNNG_TESTS=OFF"
+    "-DNNG_TOOLS=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

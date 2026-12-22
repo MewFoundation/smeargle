@@ -1,0 +1,104 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# pulseaudio package information
+
+NAME="pulseaudio"
+VERSION="17.0"
+RELEASE="1"
+DESCRIPTION="A networked sound server"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.freedesktop.org/software/pulseaudio/releases/pulseaudio-${VERSION}.tar.xz"
+CHECKSUM="sha256:053794d6671a3e397d849e478a80b82a63cb9d8ca296bd35b73317bb5ceb87b5"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "alsa-lib"
+    "dbus"
+    "glib"
+    "libsndfile"
+    "openssl"
+    "systemd"
+    "libx11"
+    "libxcb"
+    "libxtst"
+    "libcap"
+    "gstreamer"
+    "orc"
+    "json-c"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "alsa-lib"
+    "dbus"
+    "glib"
+    "libsndfile"
+    "openssl"
+    "systemd"
+    "libx11"
+    "libxcb"
+    "libxtst"
+    "libcap"
+    "orc"
+    "json-c"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Ddaemon=true"
+    "-Dclient=true"
+    "-Ddoxygen=false"
+    "-Dman=false"
+    "-Dtests=false"
+    "-Dalsa=enabled"
+    "-Ddbus=enabled"
+    "-Dglib=enabled"
+    "-Dgstreamer=disabled"
+    "-Dgtk=disabled"
+    "-Djack=disabled"
+    "-Dopenssl=enabled"
+    "-Dsystemd=enabled"
+    "-Dudev=enabled"
+    "-Delogind=disabled"
+    "-Dbluez5=disabled"
+    "-Dasyncns=disabled"
+    "-Dwebrtc-aec=disabled"
+    "-Dspeex=disabled"
+    "-Dsoxr=disabled"
+    "-Dfftw=disabled"
+    "-Dipv6=true"
+    "-Dtcpwrap=disabled"
+    "-Dlirc=disabled"
+    "-Dx11=enabled"
+    "-Dgconf=disabled"
+    "-Dhal-compat=false"
+    "-Dsamplerate=disabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

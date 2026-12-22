@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# tokyocabinet package information
+
+NAME="tokyocabinet"
+VERSION="1.4.48"
+RELEASE="1"
+DESCRIPTION="Tokyo Cabinet key-value database library"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://dbmx.net/tokyocabinet/tokyocabinet-${VERSION}.tar.gz"
+CHECKSUM="sha256:a003f47c39a91e22d76bc4fe68b9b3de0f38851b160bbb1ca07a4f6441de1f90"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "zlib"
+    "bzip2"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+    "bzip2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--enable-off64"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

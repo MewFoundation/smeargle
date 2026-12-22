@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# source-code-pro package information
+
+NAME="source-code-pro"
+VERSION="2.042R-u/1.062R-i/1.026R-vf"
+RELEASE="1"
+DESCRIPTION="Source Code Pro monospaced programming font"
+LICENSE="OFL-1.1"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/adobe-fonts/source-code-pro/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:19d2c07eff0d91927c47a482c38e591ba855664fc65440006fb65d0157841249"
+
+
+# Build dependencies
+BUILD_DEPENDS=()
+
+# Runtime dependencies
+DEPENDS=(
+    "fontconfig"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    # Nothing to build: this package distributes prebuilt font files.
+    true
+}
+
+check() {
+    test -n "$(find . \( -iname '*.ttf' -o -iname '*.otf' \) -print -quit)"
+}
+
+package() {
+    install -dm755 "${PKG_DIR}/usr/share/fonts/source-code-pro"
+    find . \( -iname '*.ttf' -o -iname '*.otf' \) -type f -exec install -m644 {} "${PKG_DIR}/usr/share/fonts/source-code-pro/" \;
+}

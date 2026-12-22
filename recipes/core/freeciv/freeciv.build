@@ -1,0 +1,71 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# freeciv package information
+
+NAME="freeciv"
+VERSION="3.1.4"
+RELEASE="1"
+DESCRIPTION="Turn-based empire-building strategy game (GTK3 client)"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://files.freeciv.org/stable/freeciv-${VERSION}.tar.xz"
+CHECKSUM="sha256:14999bb903c4507cc287d5a8dd1b89eee623bb41b4e01e0836567fb5f13296e4"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "gettext"
+    "gtk3"
+    "curl"
+    "sqlite"
+    "readline"
+    "zlib"
+    "bzip2"
+    "xz"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "gtk3"
+    "curl"
+    "sqlite"
+    "readline"
+    "zlib"
+    "bzip2"
+    "xz"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--enable-client=gtk3.22"
+    "--enable-fcmp=gtk3"
+    "--disable-ruledit"
+    "--disable-sdl-mixer"
+    "--with-readline"
+    "--enable-ipv6"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

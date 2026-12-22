@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# glslang package information
+
+NAME="glslang"
+VERSION="15.3.0"
+RELEASE="1"
+DESCRIPTION="Khronos reference front-end for GLSL and ESSL"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/KhronosGroup/glslang/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:c6c21fe1873c37e639a6a9ac72d857ab63a5be6893a589f34e09a6c757174201"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "ninja"
+    "pkgconf"
+    "spirv-tools"
+    "spirv-headers"
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "spirv-tools"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DBUILD_EXTERNAL=OFF"
+    "-DENABLE_OPT=ON"
+    "-DENABLE_HLSL=ON"
+    "-DGLSLANG_TESTS=OFF"
+    "-DENABLE_GLSLANG_BINARIES=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build -G Ninja "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

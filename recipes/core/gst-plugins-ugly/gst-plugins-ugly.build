@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# gst-plugins-ugly package information
+
+NAME="gst-plugins-ugly"
+VERSION="1.26.4"
+RELEASE="1"
+DESCRIPTION="GStreamer ugly plug-ins"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://gstreamer.freedesktop.org/src/gst-plugins-ugly/gst-plugins-ugly-${VERSION}.tar.xz"
+CHECKSUM="sha256:a0c8b744d257c0937c7ee6f9caefb116db80ab7c5ac882b50b6bf08f9aeb57ce"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "gstreamer"
+    "gst-plugins-base"
+    "orc"
+    "x264"
+    "lame"
+    "mpg123"
+    "libxml2"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "gstreamer"
+    "gst-plugins-base"
+    "orc"
+    "x264"
+    "lame"
+    "mpg123"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dintrospection=disabled"
+    "-Ddoc=disabled"
+    "-Dtests=disabled"
+    "-Dexamples=disabled"
+    "-Dx264=enabled"
+    "-Dlame=enabled"
+    "-Dmpg123=enabled"
+    "-Da52dec=disabled"
+    "-Damrnb=disabled"
+    "-Damrwb=disabled"
+    "-Dasfdemux=disabled"
+    "-Dcdio=disabled"
+    "-Ddvdread=disabled"
+    "-Ddvdsub=disabled"
+    "-Dmpeg2dec=disabled"
+    "-Drealmedia=disabled"
+    "-Dsidplay=disabled"
+    "-Dtwolame=disabled"
+    "-Dgpl=true"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

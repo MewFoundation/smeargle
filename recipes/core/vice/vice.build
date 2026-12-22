@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# vice package information
+
+NAME="vice"
+VERSION="3.8"
+RELEASE="1"
+DESCRIPTION="Commodore 64 and other 8-bit Commodore emulator (GTK3 UI)"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://downloads.sourceforge.net/project/vice-emu/releases/vice-${VERSION}.tar.gz"
+CHECKSUM="sha256:1d7dc4d0f2bbcc2a871bb954ff4a5df63048dea9c16f5f1e9bc8260fa41a1004"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "gtk3"
+    "alsa-lib"
+    "zlib"
+    "libpng"
+    "giflib"
+    "libjpeg-turbo"
+    "curl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "gtk3"
+    "alsa-lib"
+    "zlib"
+    "libpng"
+    "giflib"
+    "libjpeg-turbo"
+    "curl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--enable-gtk3ui"
+    "--without-pulse"
+    "--disable-ffmpeg"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

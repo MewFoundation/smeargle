@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# privoxy package information
+
+NAME="privoxy"
+VERSION="3.0.34"
+RELEASE="1"
+DESCRIPTION="Non-caching web proxy with filtering"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.privoxy.org/sf-download-mirror/Sources/${VERSION}%20%28stable%29/privoxy-${VERSION}-stable-src.tar.gz"
+CHECKSUM="sha256:e6ccbca1656f4e616b4657f8514e33a70f6697e9d7294356577839322a3c5d2c"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "autoconf"
+    "pcre2"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "pcre2"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+    autoheader
+        autoconf
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

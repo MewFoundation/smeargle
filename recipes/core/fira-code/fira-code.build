@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# fira-code package information
+
+NAME="fira-code"
+VERSION="6.2"
+RELEASE="1"
+DESCRIPTION="Fira Code monospaced programming font with ligatures"
+LICENSE="OFL-1.1"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/tonsky/FiraCode/releases/download/${VERSION}/Fira_Code_v${VERSION}.zip"
+CHECKSUM="sha256:0949915ba8eb24d89fd93d10a7ff623f42830d7c5ffc3ecbf960e4ecad3e3e79"
+
+
+# Build dependencies
+BUILD_DEPENDS=()
+
+# Runtime dependencies
+DEPENDS=(
+    "fontconfig"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    # Nothing to build: this package distributes prebuilt font files.
+    true
+}
+
+check() {
+    test -n "$(find . \( -iname '*.ttf' -o -iname '*.otf' \) -print -quit)"
+}
+
+package() {
+    install -dm755 "${PKG_DIR}/usr/share/fonts/fira-code"
+    find . \( -iname '*.ttf' -o -iname '*.otf' \) -type f -exec install -m644 {} "${PKG_DIR}/usr/share/fonts/fira-code/" \;
+}

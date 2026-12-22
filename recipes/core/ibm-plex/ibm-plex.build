@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# ibm-plex package information
+
+NAME="ibm-plex"
+VERSION="6.0.0"
+RELEASE="1"
+DESCRIPTION="IBM Plex sans, serif and mono typeface family"
+LICENSE="OFL-1.1"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/IBM/plex/releases/download/v${VERSION}/TrueType.zip"
+CHECKSUM="sha256:16253500de140321175bb94e65fd227c6b12efc050eb298c20322dbf3713a8e0"
+
+
+# Build dependencies
+BUILD_DEPENDS=()
+
+# Runtime dependencies
+DEPENDS=(
+    "fontconfig"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    # Nothing to build: this package distributes prebuilt font files.
+    true
+}
+
+check() {
+    test -n "$(find . \( -iname '*.ttf' -o -iname '*.otf' \) -print -quit)"
+}
+
+package() {
+    install -dm755 "${PKG_DIR}/usr/share/fonts/ibm-plex"
+    find . \( -iname '*.ttf' -o -iname '*.otf' \) -type f -exec install -m644 {} "${PKG_DIR}/usr/share/fonts/ibm-plex/" \;
+}

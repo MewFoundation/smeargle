@@ -1,0 +1,84 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# luanti package information
+
+NAME="luanti"
+VERSION="5.11.0"
+RELEASE="1"
+DESCRIPTION="Voxel game engine (dedicated server build, no SDL/OpenAL client in tree)"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/luanti-org/luanti/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:70e531d0776988ce6e579ea5490fdf6be3e349a4ade5281f5111aa4fdd8ee510"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "make"
+    "pkgconf"
+    "curl"
+    "sqlite"
+    "luajit"
+    "zstd"
+    "ncurses"
+    "gettext"
+    "postgresql"
+    "libpng"
+    "libjpeg-turbo"
+    "freetype"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "curl"
+    "sqlite"
+    "luajit"
+    "zstd"
+    "ncurses"
+    "gettext"
+    "postgresql"
+    "libpng"
+    "libjpeg-turbo"
+    "freetype"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SERVER=TRUE"
+    "-DBUILD_CLIENT=FALSE"
+    "-DBUILD_UNITTESTS=FALSE"
+    "-DBUILD_BENCHMARKS=FALSE"
+    "-DENABLE_GETTEXT=TRUE"
+    "-DENABLE_CURSES=TRUE"
+    "-DENABLE_POSTGRESQL=TRUE"
+    "-DENABLE_REDIS=FALSE"
+    "-DENABLE_LEVELDB=FALSE"
+    "-DENABLE_LUAJIT=TRUE"
+    "-DENABLE_SOUND=FALSE"
+    "-DUSE_CURL=TRUE"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

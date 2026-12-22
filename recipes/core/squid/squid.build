@@ -1,0 +1,79 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# squid package information
+
+NAME="squid"
+VERSION="6.10"
+RELEASE="1"
+DESCRIPTION="Caching and forwarding HTTP proxy"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.squid-cache.org/Versions/v6/squid-${VERSION}.tar.gz"
+CHECKSUM="sha256:368a6bdb7fe5b6f86f15d455e813fbba22ebfd94ec9be68bb104497ff18b6916"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "perl"
+    "python"
+    "pkgconf"
+    "openssl"
+    "libcap"
+    "libtool"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "libcap"
+    "libtool"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc/squid"
+    "--localstatedir=/var"
+    "--libexecdir=/usr/lib/squid"
+    "--datadir=/usr/share/squid"
+    "--with-openssl"
+    "--without-gnutls"
+    "--without-nettle"
+    "--without-libxml2"
+    "--disable-esi"
+    "--disable-icap-client"
+    "--disable-ecap"
+    "--enable-auth-basic=NCSA,getpwnam,POP3"
+    "--enable-auth-digest=file"
+    "--disable-auth-negotiate"
+    "--disable-auth-ntlm"
+    "--enable-external-acl-helpers=file_userip,session,time_quota"
+    "--enable-ssl-crtd"
+    "--with-default-user=squid"
+    "--without-mit-krb5"
+    "--without-heimdal-krb5"
+    "--with-filedescriptors=65536"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

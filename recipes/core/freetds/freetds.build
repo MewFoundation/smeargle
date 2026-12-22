@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# freetds package information
+
+NAME="freetds"
+VERSION="1.5.2"
+RELEASE="1"
+DESCRIPTION="Libraries for Sybase and Microsoft SQL Server protocols"
+LICENSE="LGPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.freetds.org/files/stable/freetds-${VERSION}.tar.gz"
+CHECKSUM="sha256:17d16b5ac03c25f40a0115945a48ddeb2a4abe20d01a89f04304e18323d01585"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "openssl"
+    "unixodbc"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "unixodbc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--with-openssl"
+    "--with-unixodbc=/usr"
+    "--enable-msdblib"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# unixodbc package information
+
+NAME="unixodbc"
+VERSION="2.3.14"
+RELEASE="1"
+DESCRIPTION="ODBC driver manager for Unix"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.unixodbc.org/unixODBC-${VERSION}.tar.gz"
+CHECKSUM="sha256:4e2814de3e01fc30b0b9f75e83bb5aba91ab0384ee951286504bb70205524771"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "libtool"
+    "readline"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "readline"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--enable-gui=no"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

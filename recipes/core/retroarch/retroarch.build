@@ -1,0 +1,84 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# retroarch package information
+
+NAME="retroarch"
+VERSION="1.20.0"
+RELEASE="1"
+DESCRIPTION="Frontend for libretro cores (no SDL/OpenGL in tree: X11 input, software video)"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/libretro/RetroArch/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:2f712f632f2e30c78854364633251b22011fec0468432cdc5015e23acf6b1f7e"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "alsa-lib"
+    "freetype"
+    "zlib"
+    "libx11"
+    "systemd"
+    "libxkbcommon"
+    "wayland"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "alsa-lib"
+    "freetype"
+    "zlib"
+    "libx11"
+    "systemd"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-sdl"
+    "--disable-sdl2"
+    "--disable-ffmpeg"
+    "--disable-pulse"
+    "--disable-jack"
+    "--disable-pipewire"
+    "--disable-vulkan"
+    "--disable-opengl"
+    "--disable-opengles"
+    "--disable-egl"
+    "--disable-kms"
+    "--disable-wayland"
+    "--disable-bluetooth"
+    "--disable-dbus"
+    "--disable-libusb"
+    "--disable-v4l2"
+    "--enable-x11"
+    "--enable-alsa"
+    "--enable-udev"
+    "--enable-systemd"
+    "--enable-freetype"
+    "--enable-zlib"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    ./retroarch --version || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

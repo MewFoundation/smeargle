@@ -1,0 +1,104 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# asterisk package information
+
+NAME="asterisk"
+VERSION="22.2.0"
+RELEASE="1"
+DESCRIPTION="Open source telephony platform (PBX)"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://downloads.asterisk.org/pub/telephony/asterisk/releases/asterisk-${VERSION}.tar.gz"
+CHECKSUM="sha256:1e217bc25fa722964d5ae8745da31e6aa77a7b9430b77d1f3520185308490d90"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "perl"
+    "libxml2"
+    "sqlite"
+    "openssl"
+    "jansson"
+    "curl"
+    "ncurses"
+    "libcap"
+    "util-linux"
+    "zlib"
+    "lua"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libxml2"
+    "sqlite"
+    "openssl"
+    "jansson"
+    "curl"
+    "ncurses"
+    "libcap"
+    "util-linux"
+    "zlib"
+    "lua"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--with-jansson=/usr"
+    "--with-ssl=/usr"
+    "--with-crypto=/usr"
+    "--with-sqlite3=/usr"
+    "--with-curl=/usr"
+    "--with-libedit=internal"
+    "--without-iksemel"
+    "--without-neon"
+    "--without-newt"
+    "--without-popt"
+    "--without-radius"
+    "--without-srtp"
+    "--without-unixodbc"
+    "--without-gtk2"
+    "--without-dahdi"
+    "--without-pri"
+    "--without-ss7"
+    "--without-openr2"
+    "--without-vorbis"
+    "--without-ogg"
+    "--without-speex"
+    "--without-speexdsp"
+    "--without-portaudio"
+    "--without-jack"
+    "--without-bluetooth"
+    "--without-ldap"
+    "--without-corosync"
+    "--without-postgres"
+    "--without-mysqlclient"
+    "--without-snmp"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    test -x ./main/asterisk
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+    install -d "${PKG_DIR}/var/lib/asterisk" "${PKG_DIR}/var/log/asterisk" "${PKG_DIR}/var/spool/asterisk"
+}

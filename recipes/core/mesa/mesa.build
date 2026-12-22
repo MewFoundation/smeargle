@@ -1,0 +1,93 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# mesa package information
+
+NAME="mesa"
+VERSION="25.1.7"
+RELEASE="1"
+DESCRIPTION="Mesa 3D graphics library"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://mesa.freedesktop.org/archive/mesa-${VERSION}.tar.xz"
+CHECKSUM="sha256:4afd26a3cc93c3dd27183d4c4845f1ca7d683f6343900b54995809b3271ebed6"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "libdrm"
+    "wayland"
+    "wayland-protocols"
+    "libx11"
+    "libxext"
+    "libxfixes"
+    "libxrandr"
+    "libxcb"
+    "libglvnd"
+    "expat"
+    "zlib"
+    "elfutils"
+    "python"
+    "bison"
+    "flex"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libdrm"
+    "wayland"
+    "libx11"
+    "libxext"
+    "libxfixes"
+    "libxrandr"
+    "libxcb"
+    "libglvnd"
+    "expat"
+    "zlib"
+    "elfutils"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dplatforms=x11,wayland"
+    "-Dgallium-drivers=softpipe,virgl"
+    "-Dvulkan-drivers="
+    "-Dllvm=disabled"
+    "-Dglx=dri"
+    "-Degl=enabled"
+    "-Dgles1=disabled"
+    "-Dgles2=enabled"
+    "-Dopengl=true"
+    "-Dgbm=enabled"
+    "-Dglvnd=enabled"
+    "-Dvalgrind=disabled"
+    "-Dlibunwind=disabled"
+    "-Dlmsensors=disabled"
+    "-Dbuild-tests=false"
+    "-Dgallium-rusticl=false"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

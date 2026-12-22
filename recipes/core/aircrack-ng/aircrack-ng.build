@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# aircrack-ng package information
+
+NAME="aircrack-ng"
+VERSION="1.7"
+RELEASE="1"
+DESCRIPTION="Wireless network security auditing suite"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/aircrack-ng/aircrack-ng/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:05a704e3c8f7792a17315080a21214a4448fd2452c1b0dd5226a3a55f90b58c3"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "autoconf"
+    "automake"
+    "libtool"
+    "pkgconf"
+    "openssl"
+    "sqlite"
+    "libnl"
+    "pcre2"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "sqlite"
+    "libnl"
+    "pcre2"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+    ./autogen.sh
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

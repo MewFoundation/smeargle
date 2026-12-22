@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# duktape package information
+
+NAME="duktape"
+VERSION="2.7.0"
+RELEASE="1"
+DESCRIPTION="Embeddable Javascript engine"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://duktape.org/duktape-${VERSION}.tar.xz"
+CHECKSUM="sha256:90f8d2fa8b5567c6899830ddef2c03f3c27960b11aca222fa17aa7ac613c2890"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -f Makefile.sharedlibrary INSTALL_PREFIX=/usr -j"${BUILD_JOBS}"
+    make -f Makefile.cmdline -j"${BUILD_JOBS}"
+}
+
+check() {
+    echo 'print(1 + 1);' | ./duk
+}
+
+package() {
+    make -f Makefile.sharedlibrary DESTDIR="${PKG_DIR}" INSTALL_PREFIX=/usr install
+    install -Dm755 duk "${PKG_DIR}/usr/bin/duk"
+}

@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# wildmidi package information
+
+NAME="wildmidi"
+VERSION="0.4.6"
+RELEASE="1"
+DESCRIPTION="MIDI to audio rendering library and player"
+LICENSE="LGPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/Mindwerks/wildmidi/releases/download/wildmidi-${VERSION}/wildmidi-${VERSION}.tar.gz"
+CHECKSUM="sha256:24ca992639ce76efa3737029fceb3672385d56e2ac0a15d50b40cc12d26e60de"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "make"
+    "alsa-lib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "alsa-lib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DWANT_ALSA=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

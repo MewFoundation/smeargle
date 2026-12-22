@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# mgba package information
+
+NAME="mgba"
+VERSION="0.10.5"
+RELEASE="1"
+DESCRIPTION="Game Boy Advance emulator (libretro core and library, no SDL/Qt frontend in tree)"
+LICENSE="MPL-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/mgba-emu/mgba/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:91d6fbd32abcbdf030d58d3f562de25ebbc9d56040d513ff8e5c19bee9dacf14"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "make"
+    "pkgconf"
+    "zlib"
+    "libpng"
+    "sqlite"
+    "libzip"
+    "elfutils"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+    "libpng"
+    "sqlite"
+    "libzip"
+    "elfutils"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_QT=OFF"
+    "-DBUILD_SDL=OFF"
+    "-DBUILD_LIBRETRO=ON"
+    "-DBUILD_TEST=OFF"
+    "-DBUILD_SUITE=OFF"
+    "-DUSE_DISCORD_RPC=OFF"
+    "-DUSE_FFMPEG=OFF"
+    "-DUSE_MAGICK=OFF"
+    "-DUSE_EDITLINE=OFF"
+    "-DUSE_SQLITE3=ON"
+    "-DUSE_ZLIB=ON"
+    "-DUSE_PNG=ON"
+    "-DUSE_LIBZIP=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

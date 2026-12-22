@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# openjpeg package information
+
+NAME="openjpeg"
+VERSION="2.5.3"
+RELEASE="1"
+DESCRIPTION="JPEG 2000 codec library"
+LICENSE="BSD-2-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/uclouvain/openjpeg/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:368fe0468228e767433c9ebdea82ad9d801a3ad1e4234421f352c8b06e7aa707"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "make"
+    "libpng"
+    "libtiff"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libpng"
+    "libtiff"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DBUILD_TESTING=OFF"
+    "-DBUILD_DOC=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

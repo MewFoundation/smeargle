@@ -1,0 +1,71 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# openal-soft package information
+
+NAME="openal-soft"
+VERSION="1.24.3"
+RELEASE="1"
+DESCRIPTION="Software implementation of the OpenAL 3D audio API"
+LICENSE="LGPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/kcat/openal-soft/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:7e1fecdeb45e7f78722b776c5cf30bd33934b961d7fd2a11e0494e064cc631ce"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "ninja"
+    "pkgconf"
+    "alsa-lib"
+    "pulseaudio"
+    "pipewire"
+    "sdl2"
+    "ffmpeg"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "alsa-lib"
+    "pulseaudio"
+    "pipewire"
+    "sdl2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DALSOFT_REQUIRE_ALSA=ON"
+    "-DALSOFT_REQUIRE_PULSEAUDIO=ON"
+    "-DALSOFT_REQUIRE_PIPEWIRE=ON"
+    "-DALSOFT_REQUIRE_SDL2=ON"
+    "-DALSOFT_REQUIRE_JACK=OFF"
+    "-DALSOFT_REQUIRE_OSS=OFF"
+    "-DALSOFT_REQUIRE_PORTAUDIO=OFF"
+    "-DALSOFT_UTILS=ON"
+    "-DALSOFT_EXAMPLES=OFF"
+    "-DALSOFT_TESTS=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build -G Ninja "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

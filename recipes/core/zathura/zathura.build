@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# zathura package information
+
+NAME="zathura"
+VERSION="0.5.12"
+RELEASE="1"
+DESCRIPTION="A highly customizable and functional document viewer"
+LICENSE="Zlib"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://pwmt.org/projects/zathura/download/zathura-${VERSION}.tar.xz"
+CHECKSUM="sha256:e84870fbf96b766b8224a3f3a6ce7ccfa36efa3b6919cc8a2fbf765ea4dfe476"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "girara"
+    "gtk3"
+    "cairo"
+    "glib"
+    "sqlite"
+    "mupdf"
+    "desktop-file-utils"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "girara"
+    "gtk3"
+    "cairo"
+    "glib"
+    "sqlite"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dsynctex=disabled"
+    "-Dseccomp=disabled"
+    "-Dlandlock=disabled"
+    "-Dtests=disabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

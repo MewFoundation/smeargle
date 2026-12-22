@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# haproxy package information
+
+NAME="haproxy"
+VERSION="3.0.10"
+RELEASE="1"
+DESCRIPTION="Reliable high-performance TCP/HTTP load balancer"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://www.haproxy.org/download/3.0/src/haproxy-${VERSION}.tar.gz"
+CHECKSUM="sha256:d1508670b6fd5839c669a0a916842f0d3d3d0b578bb351a2a74a1de3d929ce26"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "openssl"
+    "pcre2"
+    "zlib"
+    "systemd"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "pcre2"
+    "zlib"
+    "systemd"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" TARGET=linux-glibc USE_OPENSSL=1 USE_PCRE2=1 USE_PCRE2_JIT=1 USE_ZLIB=1 USE_SYSTEMD=1 USE_TFO=1
+}
+
+check() {
+    ./haproxy -v
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

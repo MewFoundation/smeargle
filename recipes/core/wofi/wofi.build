@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# wofi package information
+
+NAME="wofi"
+VERSION="1.4.1"
+RELEASE="1"
+DESCRIPTION="A launcher/menu program for wlroots based Wayland compositors"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://hg.sr.ht/~scoopta/wofi/archive/v${VERSION}.tar.gz"
+CHECKSUM="sha256:cf5d66262abac2ab18b458f2b7bbdc9b8dd828b51cff5b13866badc7dcd0124e"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "gtk3"
+    "wayland"
+    "wayland-protocols"
+    "scdoc"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "gtk3"
+    "wayland"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

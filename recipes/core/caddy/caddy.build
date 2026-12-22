@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# caddy package information
+
+NAME="caddy"
+VERSION="2.9.1"
+RELEASE="1"
+DESCRIPTION="Extensible web server with automatic HTTPS (Go)"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/caddyserver/caddy/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:beb52478dfb34ad29407003520d94ee0baccbf210d1af72cebf430d6d7dd7b63"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "go"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    go build -trimpath -o caddy ./cmd/caddy
+}
+
+check() {
+    ./caddy version
+}
+
+package() {
+    install -Dm755 caddy "${PKG_DIR}/usr/bin/caddy"
+}

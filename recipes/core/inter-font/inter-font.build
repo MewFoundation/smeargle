@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# inter-font package information
+
+NAME="inter-font"
+VERSION="4.1"
+RELEASE="1"
+DESCRIPTION="Inter sans-serif typeface family"
+LICENSE="OFL-1.1"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/rsms/inter/releases/download/v${VERSION}/Inter-${VERSION}.zip"
+CHECKSUM="sha256:9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e"
+
+
+# Build dependencies
+BUILD_DEPENDS=()
+
+# Runtime dependencies
+DEPENDS=(
+    "fontconfig"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    # Nothing to build: this package distributes prebuilt font files.
+    true
+}
+
+check() {
+    test -n "$(find . \( -iname '*.ttf' -o -iname '*.otf' \) -print -quit)"
+}
+
+package() {
+    install -dm755 "${PKG_DIR}/usr/share/fonts/inter-font"
+    find . \( -iname '*.ttf' -o -iname '*.otf' \) -type f -exec install -m644 {} "${PKG_DIR}/usr/share/fonts/inter-font/" \;
+}

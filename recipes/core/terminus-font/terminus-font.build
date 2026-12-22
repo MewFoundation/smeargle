@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# terminus-font package information
+
+NAME="terminus-font"
+VERSION="4.49.1"
+RELEASE="1"
+DESCRIPTION="Terminus bitmap programming font"
+LICENSE="OFL-1.1"
+ARCH="any"
+
+# Sources
+SOURCE="https://downloads.sourceforge.net/project/terminus-font/terminus-font-4.49/terminus-font-${VERSION}.tar.gz?viasf=1"
+CHECKSUM="sha256:d961c1b781627bf417f9b340693d64fc219e0113ad3a3af1a3424c7aa373ef79"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "make"
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "fontconfig"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--x11dir=/usr/share/fonts/misc"
+    "--otbdir=/usr/share/fonts/misc"
+    "--psfdir=/usr/share/consolefonts"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    ls *.bdf >/dev/null
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

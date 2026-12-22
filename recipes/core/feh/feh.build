@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# feh package information
+
+NAME="feh"
+VERSION="3.10.3"
+RELEASE="1"
+DESCRIPTION="A fast and light image viewer"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/derf/feh/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:0035997a1f61f3c21afabe16a2c7e3a29c28228dbdfe9fdc9210029dbe7cb0d5"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "curl"
+    "libpng"
+    "libx11"
+    "libxinerama"
+    "libjpeg-turbo"
+    "libxt"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "curl"
+    "libpng"
+    "libx11"
+    "libxinerama"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" PREFIX=/usr
+}
+
+check() {
+    true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" PREFIX=/usr install
+}

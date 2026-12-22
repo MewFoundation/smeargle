@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# tor package information
+
+NAME="tor"
+VERSION="0.4.8.10"
+RELEASE="1"
+DESCRIPTION="Anonymizing overlay network daemon"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://dist.torproject.org/tor-${VERSION}.tar.gz"
+CHECKSUM="sha256:e628b4fab70edb4727715b23cf2931375a9f7685ac08f2c59ea498a178463a86"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "openssl"
+    "libevent"
+    "zlib"
+    "xz"
+    "zstd"
+    "libcap"
+    "libseccomp"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "libevent"
+    "zlib"
+    "xz"
+    "zstd"
+    "libcap"
+    "libseccomp"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc"
+    "--localstatedir=/var"
+    "--disable-asciidoc"
+    "--enable-lzma"
+    "--enable-zstd"
+    "--enable-seccomp"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

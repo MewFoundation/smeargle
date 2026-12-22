@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# doctest package information
+
+NAME="doctest"
+VERSION="2.4.12"
+RELEASE="1"
+DESCRIPTION="C++ testing framework (header-only)"
+LICENSE="MIT"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/doctest/doctest/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:73381c7aa4dee704bd935609668cf41880ea7f19fa0504a200e13b74999c2d70"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "cmake"
+)
+
+# Runtime dependencies
+DEPENDS=(
+
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DDOCTEST_WITH_TESTS=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

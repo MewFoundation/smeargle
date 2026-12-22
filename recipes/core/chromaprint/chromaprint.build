@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# chromaprint package information
+
+NAME="chromaprint"
+VERSION="1.6.0"
+RELEASE="1"
+DESCRIPTION="Acoustic fingerprinting library"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/acoustid/chromaprint/releases/download/v${VERSION}/chromaprint-${VERSION}.tar.gz"
+CHECKSUM="sha256:9d33482e56a1389a37a0d6742c376139fa43e3b8a63d29003222b93db2cb40da"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "make"
+    "ffmpeg"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "ffmpeg"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DBUILD_TOOLS=ON"
+    "-DBUILD_TESTS=OFF"
+    "-DAUDIO_PROCESSOR_LIB=swresample"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

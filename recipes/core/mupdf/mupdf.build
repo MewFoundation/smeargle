@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# mupdf package information
+
+NAME="mupdf"
+VERSION="1.26.4"
+RELEASE="1"
+DESCRIPTION="A lightweight PDF, XPS, and E-book viewer"
+LICENSE="AGPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://mupdf.com/downloads/archive/mupdf-${VERSION}-source.tar.gz"
+CHECKSUM="sha256:8a57e9b78ea2c2312c91590fd5eabe1d246b5e98b585bc152100e24bf81252a1"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "freetype"
+    "harfbuzz"
+    "libjpeg-turbo"
+    "libx11"
+    "libxext"
+    "openssl"
+    "zlib"
+    "curl"
+    "libpng"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "freetype"
+    "harfbuzz"
+    "libjpeg-turbo"
+    "libx11"
+    "libxext"
+    "openssl"
+    "zlib"
+    "curl"
+    "libpng"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" prefix=/usr build=release USE_SYSTEM_LIBS=no
+}
+
+check() {
+    true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" prefix=/usr build=release USE_SYSTEM_LIBS=no install
+}

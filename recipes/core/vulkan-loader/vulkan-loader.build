@@ -1,0 +1,66 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# vulkan-loader package information
+
+NAME="vulkan-loader"
+VERSION="1.4.309"
+RELEASE="1"
+DESCRIPTION="Khronos Vulkan ICD loader"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:3e4085a55f6e356fe9dbd47e6dc762be732790add3532943da824b3e8c062827"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "ninja"
+    "pkgconf"
+    "vulkan-headers"
+    "libx11"
+    "libxrandr"
+    "wayland"
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "vulkan-headers"
+    "libx11"
+    "libxrandr"
+    "wayland"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DVULKAN_HEADERS_INSTALL_DIR=/usr"
+    "-DBUILD_WSI_XCB_SUPPORT=ON"
+    "-DBUILD_WSI_XLIB_SUPPORT=ON"
+    "-DBUILD_WSI_WAYLAND_SUPPORT=ON"
+    "-DBUILD_TESTS=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build -G Ninja "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

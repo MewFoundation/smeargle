@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# swayidle package information
+
+NAME="swayidle"
+VERSION="1.8.0"
+RELEASE="1"
+DESCRIPTION="Idle management daemon for Wayland"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/swaywm/swayidle/releases/download/${VERSION}/swayidle-${VERSION}.tar.gz"
+CHECKSUM="sha256:16b3e76a117f2f0ff2ee5fbebf38849595cdd705db1cd5f6aceaed00d71b3aa1"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "wayland"
+    "wayland-protocols"
+    "systemd"
+    "scdoc"
+    "bash"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "wayland"
+    "systemd"
+    "bash"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dsystemd=enabled"
+    "-Delogind=disabled"
+    "-Dman-pages=enabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

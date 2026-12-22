@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# minio package information
+
+NAME="minio"
+VERSION="2025-04-22T22-12-26Z"
+RELEASE="1"
+DESCRIPTION="S3-compatible object storage server (Go)"
+LICENSE="AGPL-3.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/minio/minio/archive/refs/tags/RELEASE.${VERSION}.tar.gz"
+CHECKSUM="sha256:1a63209927b9d1fb239b2a776b7b01d1902eff19379a108f4bc7005edcc0968c"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "go"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    go build -trimpath -o minio .
+}
+
+check() {
+    ./minio --version
+}
+
+package() {
+    install -Dm755 minio "${PKG_DIR}/usr/bin/minio"
+}

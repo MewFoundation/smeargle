@@ -1,0 +1,100 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# sdl2 package information
+
+NAME="sdl2"
+VERSION="2.32.10"
+RELEASE="1"
+DESCRIPTION="Simple DirectMedia Layer 2"
+LICENSE="Zlib"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/libsdl-org/SDL/releases/download/release-${VERSION}/SDL2-${VERSION}.tar.gz"
+CHECKSUM="sha256:5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "ninja"
+    "pkgconf"
+    "alsa-lib"
+    "wayland"
+    "wayland-protocols"
+    "libxkbcommon"
+    "libx11"
+    "libxext"
+    "libxrandr"
+    "libxcursor"
+    "libxi"
+    "libxss"
+    "libglvnd"
+    "libdrm"
+    "libinput"
+    "dbus"
+    "pulseaudio"
+    "pipewire"
+    "libsndfile"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "alsa-lib"
+    "wayland"
+    "libxkbcommon"
+    "libx11"
+    "libxext"
+    "libxrandr"
+    "libxcursor"
+    "libxi"
+    "libxss"
+    "libglvnd"
+    "libdrm"
+    "libinput"
+    "dbus"
+    "pulseaudio"
+    "pipewire"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DSDL_SHARED=ON"
+    "-DSDL_STATIC=OFF"
+    "-DSDL_TEST=OFF"
+    "-DSDL_WAYLAND=ON"
+    "-DSDL_X11=ON"
+    "-DSDL_ALSA=ON"
+    "-DSDL_PULSEAUDIO=ON"
+    "-DSDL_PIPEWIRE=ON"
+    "-DSDL_KMSDRM=ON"
+    "-DSDL_OPENGL=ON"
+    "-DSDL_VULKAN=ON"
+    "-DSDL_JACK=OFF"
+    "-DSDL_ESD=OFF"
+    "-DSDL_ARTS=OFF"
+    "-DSDL_NAS=OFF"
+    "-DSDL_SNDIO=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build -G Ninja "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

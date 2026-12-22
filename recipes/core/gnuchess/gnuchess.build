@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# gnuchess package information
+
+NAME="gnuchess"
+VERSION="6.2.9"
+RELEASE="1"
+DESCRIPTION="GNU Chess playing program"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/chess/gnuchess-${VERSION}.tar.gz"
+CHECKSUM="sha256:ddfcc20bdd756900a9ab6c42c7daf90a2893bf7f19ce347420ce36baebc41890"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "readline"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "readline"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

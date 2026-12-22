@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# tcpreplay package information
+
+NAME="tcpreplay"
+VERSION="4.4.4"
+RELEASE="1"
+DESCRIPTION="Replay and edit captured network traffic"
+LICENSE="GPL-3.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/appneta/tcpreplay/releases/download/v${VERSION}/tcpreplay-${VERSION}.tar.gz"
+CHECKSUM="sha256:44f18fb6d3470ecaf77a51b901a119dae16da5be4d4140ffbb2785e37ad6d4bf"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "libpcap"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libpcap"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

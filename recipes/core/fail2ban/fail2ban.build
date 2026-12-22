@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# fail2ban package information
+
+NAME="fail2ban"
+VERSION="1.1.0"
+RELEASE="1"
+DESCRIPTION="Daemon to ban hosts that cause multiple authentication errors"
+LICENSE="GPL-2.0-or-later"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/fail2ban/fail2ban/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:474fcc25afdaf929c74329d1e4d24420caabeea1ef2e041a267ce19269570bae"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "python"
+    "iptables"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    python3 setup.py build
+}
+
+check() {
+    python3 -m compileall -q fail2ban
+}
+
+package() {
+    python3 setup.py install --root="${PKG_DIR}" --prefix=/usr --install-scripts=/usr/bin
+}

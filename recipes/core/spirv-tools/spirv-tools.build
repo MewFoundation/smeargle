@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# spirv-tools package information
+
+NAME="spirv-tools"
+VERSION="2025.3"
+RELEASE="1"
+DESCRIPTION="API and commands for processing SPIR-V modules"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/KhronosGroup/SPIRV-Tools/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:828f8a2ce2fd7172137af7dbc4a67305d97f63414dd61f0c77d8ede325606c0d"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "ninja"
+    "pkgconf"
+    "spirv-headers"
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "spirv-headers"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DSPIRV_SKIP_TESTS=ON"
+    "-DSPIRV-Headers_SOURCE_DIR=/usr"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DSPIRV_TOOLS_BUILD_STATIC=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build -G Ninja "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

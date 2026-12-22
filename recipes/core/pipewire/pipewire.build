@@ -1,0 +1,95 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# pipewire package information
+
+NAME="pipewire"
+VERSION="1.4.7"
+RELEASE="1"
+DESCRIPTION="Server and user space API to deal with multimedia pipelines"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/${VERSION}/pipewire-${VERSION}.tar.gz"
+CHECKSUM="sha256:9d54f025e1e7ae73b980a6c8be2e8e6387e24d554d58478d6495734ce1ee5a93"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "alsa-lib"
+    "dbus"
+    "glib"
+    "systemd"
+    "libx11"
+    "libdrm"
+    "gstreamer"
+    "libva"
+    "ncurses"
+    "readline"
+    "openssl"
+    "bluez"
+    "libusb"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "alsa-lib"
+    "dbus"
+    "glib"
+    "systemd"
+    "libx11"
+    "libdrm"
+    "gstreamer"
+    "libva"
+    "ncurses"
+    "readline"
+    "openssl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dsession-managers=[]"
+    "-Dpipewire-alsa=enabled"
+    "-Djack=disabled"
+    "-Dalsa=enabled"
+    "-Dbluez5=disabled"
+    "-Dvulkan=disabled"
+    "-Dpw-cat=enabled"
+    "-Dgstreamer=enabled"
+    "-Dlibcamera=disabled"
+    "-Droc=disabled"
+    "-Dlibpulse=enabled"
+    "-Dudev=enabled"
+    "-Dsystemd=enabled"
+    "-Dsystemd-user-service=enabled"
+    "-Dlogind=enabled"
+    "-Dlogind-provider=libsystemd"
+    "-Ddocs=disabled"
+    "-Dman=disabled"
+    "-Dtests=disabled"
+    "-Dexamples=disabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

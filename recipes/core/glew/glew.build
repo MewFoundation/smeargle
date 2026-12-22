@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# glew package information
+
+NAME="glew"
+VERSION="2.2.0"
+RELEASE="1"
+DESCRIPTION="The OpenGL Extension Wrangler Library"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/nigels-com/glew/releases/download/glew-${VERSION}/glew-${VERSION}.tgz"
+CHECKSUM="sha256:d4fc82893cfb00109578d0a1a2337fb8ca335b3ceccf97b97e5cc7f08e4353e1"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "libglvnd"
+    "libx11"
+    "libxext"
+    "libxi"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libglvnd"
+    "libx11"
+    "libxext"
+    "libxi"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" GLEW_DEST=/usr
+}
+
+check() {
+    true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" GLEW_DEST=/usr install
+}

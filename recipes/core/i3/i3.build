@@ -1,0 +1,71 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# i3 package information
+
+NAME="i3"
+VERSION="4.24"
+RELEASE="1"
+DESCRIPTION="A tiling window manager for X11"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://i3wm.org/downloads/i3-${VERSION}.tar.xz"
+CHECKSUM="sha256:5baefd0e5e78f1bafb7ac85deea42bcd3cbfe65f1279aa96f7e49661637ac981"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "libxcb"
+    "libx11"
+    "cairo"
+    "pango"
+    "libev"
+    "pcre2"
+    "libxkbcommon"
+    "xkeyboard-config"
+    "perl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libxcb"
+    "libx11"
+    "cairo"
+    "pango"
+    "libev"
+    "pcre2"
+    "libxkbcommon"
+    "xkeyboard-config"
+    "perl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dmans=true"
+    "-Ddocs=false"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

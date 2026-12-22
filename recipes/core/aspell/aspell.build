@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# aspell package information
+
+NAME="aspell"
+VERSION="0.60.8.1"
+RELEASE="1"
+DESCRIPTION="GNU Aspell spell checker"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://ftp.gnu.org/gnu/aspell/aspell-${VERSION}.tar.gz"
+CHECKSUM="sha256:95d5c78762b59c2eaf39dfcb37d4abb57c976386d6775bbe186e1c7ae6a4094a"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "gettext"
+    "ncurses"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "ncurses"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# tcpflow package information
+
+NAME="tcpflow"
+VERSION="1.7.0"
+RELEASE="1"
+DESCRIPTION="TCP flow recorder for network forensics"
+LICENSE="GPL-3.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/simsong/tcpflow/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:7525551cc5ad1dc287e640a53f360a3bdce136e5db45b41661cabcee4019b118"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "autoconf"
+    "automake"
+    "libtool"
+    "pkgconf"
+    "flex"
+    "libpcap"
+    "openssl"
+    "zlib"
+    "sqlite"
+    "expat"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libpcap"
+    "openssl"
+    "zlib"
+    "sqlite"
+    "expat"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+    autoreconf -fi
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

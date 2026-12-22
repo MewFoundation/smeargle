@@ -1,0 +1,100 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# gst-plugins-base package information
+
+NAME="gst-plugins-base"
+VERSION="1.26.4"
+RELEASE="1"
+DESCRIPTION="GStreamer base plug-ins"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-${VERSION}.tar.xz"
+CHECKSUM="sha256:d6fcca7be4253e5d8541c6e3e07729120a16e1dc356f9a14a4a83a901120742f"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "gstreamer"
+    "orc"
+    "libvorbis"
+    "libogg"
+    "opus"
+    "alsa-lib"
+    "libx11"
+    "libxext"
+    "libxfixes"
+    "libxdamage"
+    "wayland"
+    "wayland-protocols"
+    "libdrm"
+    "pango"
+    "cairo"
+    "libglvnd"
+    "libva"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "gstreamer"
+    "orc"
+    "libvorbis"
+    "libogg"
+    "opus"
+    "alsa-lib"
+    "libx11"
+    "wayland"
+    "libdrm"
+    "pango"
+    "cairo"
+    "libglvnd"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dintrospection=disabled"
+    "-Ddoc=disabled"
+    "-Dtests=disabled"
+    "-Dexamples=disabled"
+    "-Dgl=enabled"
+    "-Dgl_winsys=x11,wayland,egl"
+    "-Dgl_platform=egl,glx"
+    "-Dx11=enabled"
+    "-Dxvideo=enabled"
+    "-Dxshm=enabled"
+    "-Dwayland=enabled"
+    "-Ddrm=enabled"
+    "-Dalsa=enabled"
+    "-Dogg=enabled"
+    "-Dvorbis=enabled"
+    "-Dopus=enabled"
+    "-Dpango=enabled"
+    "-Dcdparanoia=disabled"
+    "-Dlibvisual=disabled"
+    "-Dtremor=disabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

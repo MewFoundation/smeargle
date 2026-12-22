@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# nikto package information
+
+NAME="nikto"
+VERSION="2.5.0"
+RELEASE="1"
+DESCRIPTION="Web server vulnerability scanner"
+LICENSE="GPL-2.0-only"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/sullo/nikto/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:fb0dc4b2bc92cb31f8069f64ea4d47295bcd11067a7184da955743de7d97709d"
+
+
+# Build dependencies
+BUILD_DEPENDS=()
+
+# Runtime dependencies
+DEPENDS=(
+    "perl"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    perl -c program/nikto.pl
+}
+
+check() {
+    perl program/nikto.pl -Version || true
+}
+
+package() {
+    install -d "${PKG_DIR}/usr/share/nikto" "${PKG_DIR}/usr/bin" "${PKG_DIR}/etc"
+    cp -a "${SRC_DIR}/program/." "${PKG_DIR}/usr/share/nikto/"
+    install -m 0644 "${SRC_DIR}/program/nikto.conf.default" "${PKG_DIR}/etc/nikto.conf"
+    printf '#!/bin/sh\nexec perl /usr/share/nikto/nikto.pl "$@"\n' > "${PKG_DIR}/usr/bin/nikto"
+    chmod 0755 "${PKG_DIR}/usr/bin/nikto" "${PKG_DIR}/usr/share/nikto/nikto.pl"
+}

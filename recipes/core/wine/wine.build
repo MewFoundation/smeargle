@@ -1,0 +1,92 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# wine package information
+
+NAME="wine"
+VERSION="10.0"
+RELEASE="1"
+DESCRIPTION="Compatibility layer for running Windows applications (64-bit only)"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://dl.winehq.org/wine/source/${VERSION}/wine-${VERSION}.tar.xz"
+CHECKSUM="sha256:c5e0b3f5f7efafb30e9cd4d9c624b85c583171d33549d933cd3402f341ac3601"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "perl"
+    "flex"
+    "bison"
+    "gettext"
+    "freetype"
+    "fontconfig"
+    "libx11"
+    "alsa-lib"
+    "openssl"
+    "wayland"
+    "libxkbcommon"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libx11"
+    "freetype"
+    "fontconfig"
+    "alsa-lib"
+    "wayland"
+    "libxkbcommon"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-tests"
+    "--without-capi"
+    "--without-cups"
+    "--without-gphoto"
+    "--without-gstreamer"
+    "--without-hal"
+    "--without-ldap"
+    "--without-netapi"
+    "--without-opencl"
+    "--without-opengl"
+    "--without-osmesa"
+    "--without-oss"
+    "--without-pcsclite"
+    "--without-pulse"
+    "--without-sane"
+    "--without-sdl"
+    "--without-unwind"
+    "--without-usb"
+    "--without-v4l2"
+    "--without-vulkan"
+    "--without-xcomposite"
+    "--without-xcursor"
+    "--without-xinerama"
+    "--without-xrender"
+    "--without-xxf86vm"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

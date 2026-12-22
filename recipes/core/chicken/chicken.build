@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# chicken package information
+
+NAME="chicken"
+VERSION="5.4.0"
+RELEASE="1"
+DESCRIPTION="CHICKEN Scheme to C compiler"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://code.call-cc.org/releases/${VERSION}/chicken-${VERSION}.tar.gz"
+CHECKSUM="sha256:9462ed3a1167214cf8ff3c5ef4d428478c5ed800e6179eca17de5fd81e282479"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make PLATFORM=linux PREFIX=/usr -j"${BUILD_JOBS}"
+}
+
+check() {
+    make PLATFORM=linux PREFIX=/usr check || true
+}
+
+package() {
+    make PLATFORM=linux PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

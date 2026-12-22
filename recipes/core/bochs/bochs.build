@@ -1,0 +1,69 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# bochs package information
+
+NAME="bochs"
+VERSION="2.8"
+RELEASE="1"
+DESCRIPTION="Portable x86 PC emulator"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://downloads.sourceforge.net/project/bochs/bochs/${VERSION}/bochs-${VERSION}.tar.gz"
+CHECKSUM="sha256:a85b13aff7d8411f7a9f356ba6c33b5f5dc1fbb107eb5018cc23a62639da0059"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "libx11"
+    "ncurses"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libx11"
+    "ncurses"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--with-x11"
+    "--with-term"
+    "--enable-x86-64"
+    "--enable-smp"
+    "--enable-pci"
+    "--enable-usb"
+    "--enable-e1000"
+    "--enable-sb16"
+    "--enable-clgd54xx"
+    "--enable-voodoo"
+    "--enable-vmx"
+    "--enable-svm"
+    "--enable-3dnow"
+    "--enable-mmx"
+    "--enable-avx"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

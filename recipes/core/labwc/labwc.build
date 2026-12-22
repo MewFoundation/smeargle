@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# labwc package information
+
+NAME="labwc"
+VERSION="0.8.4"
+RELEASE="1"
+DESCRIPTION="A stacking Wayland compositor"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/labwc/labwc/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:2d3ded90f78efb5060f7057ea802c78a79dc9b2e82ae7a2ad902af957b8b9797"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "wlroots"
+    "wayland"
+    "wayland-protocols"
+    "libxkbcommon"
+    "libinput"
+    "libdrm"
+    "pixman"
+    "cairo"
+    "pango"
+    "gdk-pixbuf"
+    "libxml2"
+    "glib"
+    "scdoc"
+    "systemd"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "wlroots"
+    "wayland"
+    "libxkbcommon"
+    "libinput"
+    "libdrm"
+    "pixman"
+    "cairo"
+    "pango"
+    "gdk-pixbuf"
+    "libxml2"
+    "glib"
+    "systemd"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dxwayland=disabled"
+    "-Dnls=enabled"
+    "-Dman-pages=enabled"
+    "-Dicons=enabled"
+    "-Dsvg=enabled"
+    "-Dlibsfdo=disabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

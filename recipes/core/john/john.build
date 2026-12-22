@@ -1,0 +1,71 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# john package information
+
+NAME="john"
+VERSION="1.9.0-Jumbo-1"
+RELEASE="1"
+DESCRIPTION="John the Ripper password cracker (jumbo)"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/openwall/john/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:16bfecad0cddad146564abb76b6e6b28a71653670c2799d60ca4035db5f3b9c4"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "openssl"
+    "zlib"
+    "gmp"
+    "bzip2"
+    "xz"
+    "libpcap"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "zlib"
+    "gmp"
+    "bzip2"
+    "xz"
+    "libpcap"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--with-systemwide"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cd src
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -s clean
+    make -sj"${BUILD_JOBS}"
+}
+
+check() {
+    cd "${SRC_DIR}"
+    cd src
+    test -x ../run/john
+}
+
+package() {
+    cd "${SRC_DIR}"
+    install -Dm755 run/john "${PKG_DIR}/usr/bin/john"
+    install -d "${PKG_DIR}/usr/share/john"
+    cp -a run/. "${PKG_DIR}/usr/share/john/"
+    rm -f "${PKG_DIR}/usr/share/john/john"
+}

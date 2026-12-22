@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# conky package information
+
+NAME="conky"
+VERSION="1.22.2"
+RELEASE="1"
+DESCRIPTION="Light-weight system monitor for X11"
+LICENSE="GPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/brndnmtthws/conky/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:0eec3d4358385fb67b369f02dbd82217c912ba0edc3533f27377ba33f90084c1"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "ninja"
+    "pkgconf"
+    "cairo"
+    "libx11"
+    "libxext"
+    "libxdamage"
+    "libxft"
+    "libxinerama"
+    "fontconfig"
+    "freetype"
+    "lua"
+    "curl"
+    "ncurses"
+    "libxml2"
+    "wayland"
+    "wayland-protocols"
+    "libxkbcommon"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "cairo"
+    "libx11"
+    "libxext"
+    "libxdamage"
+    "libxft"
+    "libxinerama"
+    "fontconfig"
+    "freetype"
+    "lua"
+    "curl"
+    "ncurses"
+    "libxml2"
+    "wayland"
+    "libxkbcommon"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_X11=ON"
+    "-DBUILD_WAYLAND=ON"
+    "-DBUILD_CURL=ON"
+    "-DBUILD_LUA_CAIRO=ON"
+    "-DBUILD_LUA_IMLIB2=OFF"
+    "-DBUILD_IMLIB2=OFF"
+    "-DBUILD_RSS=ON"
+    "-DBUILD_WEATHER_METAR=ON"
+    "-DBUILD_WEATHER_XOAP=ON"
+    "-DBUILD_NCURSES=ON"
+    "-DBUILD_IPV6=ON"
+    "-DBUILD_TESTS=OFF"
+    "-DBUILD_DOCS=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build -G Ninja "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# duckdb package information
+
+NAME="duckdb"
+VERSION="1.4.1"
+RELEASE="1"
+DESCRIPTION="Embeddable analytical SQL database"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/duckdb/duckdb/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:91e55efe2c1627c4432d620ee9d2ffcd72f954699e76d7dab523348a7dfbb00a"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "cmake"
+    "python"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_UNITTESTS=OFF"
+    "-DBUILD_BENCHMARKS=OFF"
+    "-DENABLE_SANITIZER=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

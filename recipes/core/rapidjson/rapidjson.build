@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# rapidjson package information
+
+NAME="rapidjson"
+VERSION="1.1.0"
+RELEASE="1"
+DESCRIPTION="Fast JSON parser/generator for C++ (header-only)"
+LICENSE="MIT"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/Tencent/rapidjson/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:bf7ced29704a1e696fbccf2a2b4ea068e7774fa37f6d7dd4039d0787f8bed98e"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "cmake"
+)
+
+# Runtime dependencies
+DEPENDS=(
+
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DRAPIDJSON_BUILD_DOC=OFF"
+    "-DRAPIDJSON_BUILD_EXAMPLES=OFF"
+    "-DRAPIDJSON_BUILD_TESTS=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

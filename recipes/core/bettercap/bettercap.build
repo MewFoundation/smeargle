@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# bettercap package information
+
+NAME="bettercap"
+VERSION="2.32.0"
+RELEASE="1"
+DESCRIPTION="Network attack and monitoring framework (Go)"
+LICENSE="GPL-3.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/bettercap/bettercap/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:ea28d4d533776a328a54723a74101d1720016ffe7d434bf1d7ab222adb397ac6"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "go"
+    "gcc"
+    "make"
+    "python"
+    "libpcap"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libpcap"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" build
+}
+
+check() {
+    ./bettercap -version || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

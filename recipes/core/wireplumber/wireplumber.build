@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# wireplumber package information
+
+NAME="wireplumber"
+VERSION="0.5.10"
+RELEASE="1"
+DESCRIPTION="Session / policy manager implementation for PipeWire"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/${VERSION}/wireplumber-${VERSION}.tar.gz"
+CHECKSUM="sha256:c2e021d8e6ef1db644facd4a97f5a644b67481c641da9100e851aab6752ba446"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "pipewire"
+    "glib"
+    "lua"
+    "python"
+    "dbus"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "pipewire"
+    "glib"
+    "lua"
+    "dbus"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dsystemd=enabled"
+    "-Dsystemd-user-service=true"
+    "-Delogind=disabled"
+    "-Ddoc=disabled"
+    "-Dman=disabled"
+    "-Dtests=false"
+    "-Dintrospection=disabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

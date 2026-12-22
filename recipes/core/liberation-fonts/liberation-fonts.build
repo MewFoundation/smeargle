@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# liberation-fonts package information
+
+NAME="liberation-fonts"
+VERSION="2.1.5"
+RELEASE="1"
+DESCRIPTION="Liberation sans, serif and mono TrueType fonts"
+LICENSE="OFL-1.1"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-${VERSION}.tar.gz"
+CHECKSUM="sha256:7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0"
+
+
+# Build dependencies
+BUILD_DEPENDS=()
+
+# Runtime dependencies
+DEPENDS=(
+    "fontconfig"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    # Nothing to build: this package distributes prebuilt font files.
+    true
+}
+
+check() {
+    test -n "$(find . \( -iname '*.ttf' -o -iname '*.otf' \) -print -quit)"
+}
+
+package() {
+    install -dm755 "${PKG_DIR}/usr/share/fonts/liberation-fonts"
+    find . \( -iname '*.ttf' -o -iname '*.otf' \) -type f -exec install -m644 {} "${PKG_DIR}/usr/share/fonts/liberation-fonts/" \;
+}

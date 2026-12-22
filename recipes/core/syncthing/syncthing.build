@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# syncthing package information
+
+NAME="syncthing"
+VERSION="1.29.2"
+RELEASE="1"
+DESCRIPTION="Continuous file synchronization (Go)"
+LICENSE="MPL-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/syncthing/syncthing/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:6446e52cb5ca6584710c3abd9250e0d9708486d2dc2264f7c869ade169876a57"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "go"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    go run build.go -no-upgrade -version "v${VERSION}" build syncthing
+}
+
+check() {
+    ./syncthing --version
+}
+
+package() {
+    install -Dm755 syncthing "${PKG_DIR}/usr/bin/syncthing"
+}

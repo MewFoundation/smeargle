@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# scdoc package information
+
+NAME="scdoc"
+VERSION="1.11.3"
+RELEASE="1"
+DESCRIPTION="Tool to generate roff manual pages from a simple markdown-like syntax"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://git.sr.ht/~sircmpwn/scdoc/archive/${VERSION}.tar.gz"
+CHECKSUM="sha256:4c5c6136540384e5455b250f768e7ca11b03fdba1a8efc2341ee0f1111e57612"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" PREFIX=/usr
+}
+
+check() {
+    true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" PREFIX=/usr install
+}

@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# hcxtools package information
+
+NAME="hcxtools"
+VERSION="8.1.1"
+RELEASE="1"
+DESCRIPTION="Tools for capturing and converting WLAN traffic for hashcat"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/ZerBea/hcxtools/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:f43547b7b68b585060b7f9103f45cbd2607e94708d16e49e19c025cf93d6966f"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "openssl"
+    "curl"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "curl"
+    "zlib"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    ./hcxpcapngtool --version || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

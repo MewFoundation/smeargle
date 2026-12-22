@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libmemcached package information
+
+NAME="libmemcached"
+VERSION="1.1.4"
+RELEASE="1"
+DESCRIPTION="Client library for memcached servers"
+LICENSE="BSD-3-Clause"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/awesomized/libmemcached/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:c477e1f6510e1dc698e84f3717ce690a8f65b94c616ecaa62306cce0f5e3116a"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "autoconf"
+    "automake"
+    "libtool"
+    "pkgconf"
+    "cyrus-sasl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "cyrus-sasl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--enable-sasl"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    autoreconf -vfi
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

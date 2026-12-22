@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# sqlmap package information
+
+NAME="sqlmap"
+VERSION="1.8.12"
+RELEASE="1"
+DESCRIPTION="Automatic SQL injection and database takeover tool"
+LICENSE="GPL-2.0-only"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/sqlmapproject/sqlmap/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:3917a2a73a66dcaff76be5933e132d55e0e32f8a2b1690b9cf53eb413fd433f5"
+
+
+# Build dependencies
+BUILD_DEPENDS=()
+
+# Runtime dependencies
+DEPENDS=(
+    "python"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    python3 -m compileall -q . || true
+}
+
+check() {
+    python3 sqlmap.py --version
+}
+
+package() {
+    install -d "${PKG_DIR}/usr/share/sqlmap" "${PKG_DIR}/usr/bin"
+    cp -a "${SRC_DIR}/." "${PKG_DIR}/usr/share/sqlmap/"
+    printf '#!/bin/sh\nexec python3 /usr/share/sqlmap/sqlmap.py "$@"\n' > "${PKG_DIR}/usr/bin/sqlmap"
+    chmod 0755 "${PKG_DIR}/usr/bin/sqlmap" "${PKG_DIR}/usr/share/sqlmap/sqlmap.py"
+}

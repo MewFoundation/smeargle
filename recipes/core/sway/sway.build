@@ -1,0 +1,84 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# sway package information
+
+NAME="sway"
+VERSION="1.11"
+RELEASE="1"
+DESCRIPTION="i3-compatible Wayland compositor"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/swaywm/sway/releases/download/${VERSION}/sway-${VERSION}.tar.gz"
+CHECKSUM="sha256:0e37a55b7c3379230e97e1ad982542b75016a0c7d6676198604e557f9b373dae"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "wlroots"
+    "wayland"
+    "wayland-protocols"
+    "libxkbcommon"
+    "pixman"
+    "libinput"
+    "libdrm"
+    "cairo"
+    "pango"
+    "gdk-pixbuf"
+    "json-c"
+    "pcre2"
+    "scdoc"
+    "systemd"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "wlroots"
+    "wayland"
+    "libxkbcommon"
+    "pixman"
+    "libinput"
+    "libdrm"
+    "cairo"
+    "pango"
+    "gdk-pixbuf"
+    "json-c"
+    "pcre2"
+    "systemd"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dxwayland=disabled"
+    "-Dgdk-pixbuf=enabled"
+    "-Dtray=enabled"
+    "-Dman-pages=enabled"
+    "-Dfish-completions=true"
+    "-Dbash-completions=true"
+    "-Dzsh-completions=true"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

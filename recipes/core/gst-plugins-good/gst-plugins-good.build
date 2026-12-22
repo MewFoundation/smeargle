@@ -1,0 +1,149 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# gst-plugins-good package information
+
+NAME="gst-plugins-good"
+VERSION="1.26.4"
+RELEASE="1"
+DESCRIPTION="GStreamer good plug-ins"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-${VERSION}.tar.xz"
+CHECKSUM="sha256:49bdff25526bae33b683eab25fe28f761d33d51b08986653632b6ee31657a4f3"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "gstreamer"
+    "gst-plugins-base"
+    "orc"
+    "flac"
+    "libjpeg-turbo"
+    "libpng"
+    "libvpx"
+    "libsoup"
+    "libxml2"
+    "cairo"
+    "gdk-pixbuf"
+    "libx11"
+    "libxdamage"
+    "libxfixes"
+    "pulseaudio"
+    "libvorbis"
+    "opus"
+    "lame"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "gstreamer"
+    "gst-plugins-base"
+    "orc"
+    "flac"
+    "libjpeg-turbo"
+    "libpng"
+    "libvpx"
+    "libsoup"
+    "libxml2"
+    "cairo"
+    "gdk-pixbuf"
+    "libx11"
+    "pulseaudio"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dintrospection=disabled"
+    "-Ddoc=disabled"
+    "-Dtests=disabled"
+    "-Dexamples=disabled"
+    "-Dflac=enabled"
+    "-Djpeg=enabled"
+    "-Dpng=enabled"
+    "-Dvpx=enabled"
+    "-Dsoup=enabled"
+    "-Dpulse=enabled"
+    "-Dx11=enabled"
+    "-Dximagesrc=enabled"
+    "-Dgdk-pixbuf=enabled"
+    "-Dcairo=enabled"
+    "-Djack=disabled"
+    "-Ddv=disabled"
+    "-Ddv1394=disabled"
+    "-Dshout2=disabled"
+    "-Dtaglib=disabled"
+    "-Dwavpack=disabled"
+    "-Dspeex=disabled"
+    "-Dlibcaca=disabled"
+    "-Daalib=disabled"
+    "-Doss=disabled"
+    "-Dosxaudio=disabled"
+    "-Doss4=disabled"
+    "-Dqt5=disabled"
+    "-Dqt6=disabled"
+    "-Dmatroska=enabled"
+    "-Disomp4=enabled"
+    "-Davi=enabled"
+    "-Dautodetect=enabled"
+    "-Ddeinterlace=enabled"
+    "-Ddtmf=enabled"
+    "-Deffectv=enabled"
+    "-Dequalizer=enabled"
+    "-Dgoom=enabled"
+    "-Dgoom2k1=enabled"
+    "-Dicydemux=enabled"
+    "-Did3demux=enabled"
+    "-Dimagefreeze=enabled"
+    "-Dinterleave=enabled"
+    "-Dlevel=enabled"
+    "-Dmultifile=enabled"
+    "-Dmultipart=enabled"
+    "-Dreplaygain=enabled"
+    "-Drtp=enabled"
+    "-Drtpmanager=enabled"
+    "-Drtsp=enabled"
+    "-Dshapewipe=enabled"
+    "-Dsmpte=enabled"
+    "-Dspectrum=enabled"
+    "-Dudp=enabled"
+    "-Dvideobox=enabled"
+    "-Dvideocrop=enabled"
+    "-Dvideofilter=enabled"
+    "-Dvideomixer=enabled"
+    "-Dwavparse=enabled"
+    "-Dalpha=enabled"
+    "-Dapetag=enabled"
+    "-Daudiofx=enabled"
+    "-Daudioparsers=enabled"
+    "-Dauparse=enabled"
+    "-Dcutter=enabled"
+    "-Ddebugutils=enabled"
+    "-Dmonoscope=enabled"
+    "-Dnavigationtest=enabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

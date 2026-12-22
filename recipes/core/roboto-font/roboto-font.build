@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# roboto-font package information
+
+NAME="roboto-font"
+VERSION="2.138"
+RELEASE="1"
+DESCRIPTION="Roboto sans-serif typeface family"
+LICENSE="Apache-2.0"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/googlefonts/roboto/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:299dbc4ea5d57e56c87742c099b944f4274b94815f34a734918630a75eb85d55"
+
+
+# Build dependencies
+BUILD_DEPENDS=()
+
+# Runtime dependencies
+DEPENDS=(
+    "fontconfig"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    # Nothing to build: this package distributes prebuilt font files.
+    true
+}
+
+check() {
+    test -n "$(find . \( -iname '*.ttf' -o -iname '*.otf' \) -print -quit)"
+}
+
+package() {
+    install -dm755 "${PKG_DIR}/usr/share/fonts/roboto-font"
+    find . \( -iname '*.ttf' -o -iname '*.otf' \) -type f -exec install -m644 {} "${PKG_DIR}/usr/share/fonts/roboto-font/" \;
+}

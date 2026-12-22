@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# snes9x package information
+
+NAME="snes9x"
+VERSION="1.63"
+RELEASE="1"
+DESCRIPTION="Super Nintendo emulator (libretro core, no SDL/Qt frontend in tree)"
+LICENSE="LicenseRef-Snes9x"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/snes9xgit/snes9x/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:84560ce38a734ac8299645883d8e0c0423b7da2430bde5f88276bba1be6d5330"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -C libretro -j"${BUILD_JOBS}" platform=unix
+}
+
+check() {
+    test -f libretro/snes9x_libretro.so
+}
+
+package() {
+    install -Dm755 libretro/snes9x_libretro.so "${PKG_DIR}/usr/lib/libretro/snes9x_libretro.so"
+}

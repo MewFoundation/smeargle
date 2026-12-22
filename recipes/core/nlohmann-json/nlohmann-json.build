@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# nlohmann-json package information
+
+NAME="nlohmann-json"
+VERSION="3.12.0"
+RELEASE="1"
+DESCRIPTION="JSON for Modern C++ (header-only)"
+LICENSE="MIT"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/nlohmann/json/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "cmake"
+)
+
+# Runtime dependencies
+DEPENDS=(
+
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DJSON_BuildTests=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

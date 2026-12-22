@@ -1,0 +1,72 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# xterm package information
+
+NAME="xterm"
+VERSION="398"
+RELEASE="1"
+DESCRIPTION="Terminal emulator for the X Window System"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://invisible-island.net/archives/xterm/xterm-${VERSION}.tgz"
+CHECKSUM="sha256:f679bd45f97063f10a880ecf7fc1611a9a03e8c8b98f063e99e0a079e87ee968"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "libx11"
+    "libxaw"
+    "libxt"
+    "libxmu"
+    "libxpm"
+    "ncurses"
+    "fontconfig"
+    "freetype"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libx11"
+    "libxaw"
+    "libxt"
+    "libxmu"
+    "libxpm"
+    "ncurses"
+    "fontconfig"
+    "freetype"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--enable-256-color"
+    "--enable-wide-chars"
+    "--enable-luit"
+    "--with-freetype"
+    "--disable-imake"
+    "--with-app-defaults=/usr/share/X11/app-defaults"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

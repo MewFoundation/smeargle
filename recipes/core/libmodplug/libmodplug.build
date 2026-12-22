@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libmodplug package information
+
+NAME="libmodplug"
+VERSION="0.8.9.0"
+RELEASE="1"
+DESCRIPTION="MOD music module decoding library"
+LICENSE="Public-Domain"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://downloads.sourceforge.net/project/modplug-xmms/libmodplug/${VERSION}/libmodplug-${VERSION}.tar.gz?viasf=1"
+CHECKSUM="sha256:457ca5a6c179656d66c01505c0d95fafaead4329b9dbaa0f997d00a3508ad9de"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

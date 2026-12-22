@@ -1,0 +1,78 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# rofi package information
+
+NAME="rofi"
+VERSION="1.7.5"
+RELEASE="1"
+DESCRIPTION="A window switcher, application launcher and dmenu replacement"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/davatorium/rofi/releases/download/${VERSION}/rofi-${VERSION}.tar.gz"
+CHECKSUM="sha256:2fa9a8959e09116e0d4ad4314e4b1904a96ccce51ed6d5a7ef533af3364b9651"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "cairo"
+    "pango"
+    "gdk-pixbuf"
+    "glib"
+    "libxkbcommon"
+    "wayland"
+    "wayland-protocols"
+    "libxcb"
+    "libx11"
+    "flex"
+    "bison"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "cairo"
+    "pango"
+    "gdk-pixbuf"
+    "glib"
+    "libxkbcommon"
+    "wayland"
+    "libxcb"
+    "libx11"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dxcb=enabled"
+    "-Dwayland=enabled"
+    "-Dwindow-switchers=true"
+    "-Ddrun=true"
+    "-Drun=true"
+    "-Dssh=true"
+    "-Dcombi=true"
+    "-Dscript=true"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

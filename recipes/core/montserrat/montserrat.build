@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# montserrat package information
+
+NAME="montserrat"
+VERSION="7.222"
+RELEASE="1"
+DESCRIPTION="Montserrat sans-serif typeface family"
+LICENSE="OFL-1.1"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/JulietaUla/Montserrat/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:3adac1da44046c08179560fb0b11ec3607aea3a2dc591c5829a7acdcccab1c74"
+
+
+# Build dependencies
+BUILD_DEPENDS=()
+
+# Runtime dependencies
+DEPENDS=(
+    "fontconfig"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    # Nothing to build: this package distributes prebuilt font files.
+    true
+}
+
+check() {
+    test -n "$(find . \( -iname '*.ttf' -o -iname '*.otf' \) -print -quit)"
+}
+
+package() {
+    install -dm755 "${PKG_DIR}/usr/share/fonts/montserrat"
+    find . \( -iname '*.ttf' -o -iname '*.otf' \) -type f -exec install -m644 {} "${PKG_DIR}/usr/share/fonts/montserrat/" \;
+}

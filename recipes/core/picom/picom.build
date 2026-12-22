@@ -1,0 +1,85 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# picom package information
+
+NAME="picom"
+VERSION="12.5"
+RELEASE="1"
+DESCRIPTION="A compositor for X11"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/yshui/picom/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:627fa5d7c590df3ba8d2c41eb35d3859f7826bd28fa49e92a0e04fb60ed77904"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "libx11"
+    "libxcb"
+    "libxext"
+    "libxfixes"
+    "libxdamage"
+    "libxrandr"
+    "libxinerama"
+    "libdrm"
+    "pixman"
+    "dbus"
+    "libev"
+    "libconfig"
+    "pcre2"
+    "asciidoc"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libx11"
+    "libxcb"
+    "libxext"
+    "libxfixes"
+    "libxdamage"
+    "libxrandr"
+    "libxinerama"
+    "libdrm"
+    "pixman"
+    "dbus"
+    "libev"
+    "libconfig"
+    "pcre2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dwith_docs=true"
+    "-Dcompton=false"
+    "-Dopengl=true"
+    "-Ddbus=true"
+    "-Dregex=true"
+    "-Dvsync_drm=true"
+    "-Dunittest=false"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

@@ -1,0 +1,72 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# nodejs package information
+
+NAME="nodejs"
+VERSION="22.19.0"
+RELEASE="1"
+DESCRIPTION="Node.js Javascript runtime"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://nodejs.org/dist/v${VERSION}/node-v${VERSION}.tar.xz"
+CHECKSUM="sha256:0272acfce50ce9ad060288321b1092719a7f19966f81419835410c59c09daa46"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "python"
+    "pkgconf"
+    "openssl"
+    "zlib"
+    "libuv"
+    "c-ares"
+    "nghttp2"
+    "brotli"
+    "icu"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "zlib"
+    "libuv"
+    "c-ares"
+    "nghttp2"
+    "brotli"
+    "icu"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--shared-openssl"
+    "--shared-zlib"
+    "--shared-libuv"
+    "--shared-cares"
+    "--shared-nghttp2"
+    "--shared-brotli"
+    "--with-intl=system-icu"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    ./out/Release/node --version
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

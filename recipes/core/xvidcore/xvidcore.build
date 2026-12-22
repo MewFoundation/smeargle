@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# xvidcore package information
+
+NAME="xvidcore"
+VERSION="1.3.7"
+RELEASE="1"
+DESCRIPTION="Xvid MPEG-4 video codec library"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://downloads.xvid.com/downloads/xvidcore-${VERSION}.tar.gz"
+CHECKSUM="sha256:abbdcbd39555691dd1c9b4d08f0a031376a3b211652c0d8b3b8aa9be1303ce2d"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "nasm"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cd build/generic
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    ls build/generic/=build/libxvidcore.so.* >/dev/null
+}
+
+package() {
+    make -C build/generic DESTDIR="${PKG_DIR}" install
+}

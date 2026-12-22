@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# rclone package information
+
+NAME="rclone"
+VERSION="1.69.1"
+RELEASE="1"
+DESCRIPTION="Sync files to and from cloud storage (Go)"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/rclone/rclone/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:2fe258d1b4257aef98b53794c27d1b254ee0f2e307634f94fbf3c71786e3b1b5"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "go"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    go build -trimpath -o rclone .
+}
+
+check() {
+    ./rclone version
+}
+
+package() {
+    install -Dm755 rclone "${PKG_DIR}/usr/bin/rclone"
+    install -Dm644 rclone.1 "${PKG_DIR}/usr/share/man/man1/rclone.1" || true
+}

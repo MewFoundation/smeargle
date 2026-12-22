@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# swaylock package information
+
+NAME="swaylock"
+VERSION="1.8.3"
+RELEASE="1"
+DESCRIPTION="Screen locker for Wayland"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/swaywm/swaylock/releases/download/v${VERSION}/swaylock-${VERSION}.tar.gz"
+CHECKSUM="sha256:c9edc022cefc84d5762df9e480eed16627776897def52d630c0348de53f04f94"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "wayland"
+    "wayland-protocols"
+    "libxkbcommon"
+    "cairo"
+    "gdk-pixbuf"
+    "scdoc"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "wayland"
+    "libxkbcommon"
+    "cairo"
+    "gdk-pixbuf"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dgdk-pixbuf=enabled"
+    "-Dman-pages=enabled"
+    "-Dpam=enabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

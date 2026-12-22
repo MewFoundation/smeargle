@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# prosody package information
+
+NAME="prosody"
+VERSION="0.12.4"
+RELEASE="1"
+DESCRIPTION="XMPP server written in Lua"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://prosody.im/downloads/source/prosody-${VERSION}.tar.gz"
+CHECKSUM="sha256:47d712273c2f29558c412f6cdaec073260bbc26b7dda243db580330183d65856"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "lua"
+    "openssl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "lua"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc/prosody"
+    "--datadir=/var/lib/prosody"
+    "--lua-version=5.4"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    test -x ./prosody || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

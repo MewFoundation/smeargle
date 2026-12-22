@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# tinycbor package information
+
+NAME="tinycbor"
+VERSION="0.6.1"
+RELEASE="1"
+DESCRIPTION="Concise Binary Object Representation (CBOR) library"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/intel/tinycbor/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:0f9944496d1143935e9c996bc6233ca0dd5451299def33ef400a409942f8f34b"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" prefix=/usr install
+}

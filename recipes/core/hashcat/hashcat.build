@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# hashcat package information
+
+NAME="hashcat"
+VERSION="6.2.6"
+RELEASE="1"
+DESCRIPTION="Advanced password recovery utility"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://hashcat.net/files/hashcat-${VERSION}.tar.gz"
+CHECKSUM="sha256:b25e1077bcf34908cc8f18c1a69a2ec98b047b2cbcf0f51144dcf3ba1e0b7b2a"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "zlib"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    ./hashcat --version || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

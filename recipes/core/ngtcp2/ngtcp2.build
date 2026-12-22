@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# ngtcp2 package information
+# Requires an OpenSSL build with QUIC APIs (3.5+).
+
+NAME="ngtcp2"
+VERSION="1.15.0"
+RELEASE="1"
+DESCRIPTION="QUIC protocol library in C"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/ngtcp2/ngtcp2/releases/download/v${VERSION}/ngtcp2-${VERSION}.tar.xz"
+CHECKSUM="sha256:30a29827b49ffbdf31dadcdeba703df63676526c93724ef741c72dc73c05e3a4"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "nghttp3"
+    "openssl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "nghttp3"
+    "openssl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--enable-lib-only"
+    "--with-openssl"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

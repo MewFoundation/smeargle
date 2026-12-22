@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# pixiewps package information
+
+NAME="pixiewps"
+VERSION="1.4.2"
+RELEASE="1"
+DESCRIPTION="Offline WPS brute-force tool"
+LICENSE="GPL-3.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/wiire/pixiewps/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:c73ffd58c461a88504cca36e5a29981dc68b78f8fdd31d7c546bc204fad7c435"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "openssl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" OPENSSL=1
+}
+
+check() {
+    ./pixiewps --help || true
+}
+
+package() {
+    make PREFIX=/usr DESTDIR="${PKG_DIR}" install
+}

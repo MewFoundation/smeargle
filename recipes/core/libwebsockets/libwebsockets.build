@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libwebsockets package information
+
+NAME="libwebsockets"
+VERSION="4.3.5"
+RELEASE="1"
+DESCRIPTION="Lightweight C library for WebSockets and HTTP"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/warmcat/libwebsockets/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:87f99ad32803ed325fceac5327aae1f5c1b417d54ee61ad36cffc8df5f5ab276"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "cmake"
+    "pkgconf"
+    "openssl"
+    "zlib"
+    "libuv"
+    "nghttp2"
+    "libcap"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "zlib"
+    "libuv"
+    "nghttp2"
+    "libcap"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DLWS_WITH_SSL=ON"
+    "-DLWS_WITH_ZLIB=ON"
+    "-DLWS_WITH_LIBUV=ON"
+    "-DLWS_WITH_HTTP2=ON"
+    "-DLWS_WITH_LIBCAP=ON"
+    "-DLWS_WITHOUT_TESTAPPS=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

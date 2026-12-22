@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# elixir package information
+
+NAME="elixir"
+VERSION="1.18.4"
+RELEASE="1"
+DESCRIPTION="Elixir programming language"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/elixir-lang/elixir/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:8e136c0a92160cdad8daa74560e0e9c6810486bd232fbce1709d40fcc426b5e0"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "erlang"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "erlang"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    bin/elixir --version
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" PREFIX=/usr install
+}

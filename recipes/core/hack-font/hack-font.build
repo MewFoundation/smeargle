@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# hack-font package information
+
+NAME="hack-font"
+VERSION="3.003"
+RELEASE="1"
+DESCRIPTION="Hack monospaced programming font"
+LICENSE="MIT"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/source-foundry/Hack/releases/download/v${VERSION}/Hack-v${VERSION}-ttf.tar.gz"
+CHECKSUM="sha256:7f592d091cbd2472f39af96e6c280cde3c27cab50a9c88746feb42918aa1888f"
+
+
+# Build dependencies
+BUILD_DEPENDS=()
+
+# Runtime dependencies
+DEPENDS=(
+    "fontconfig"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    # Nothing to build: this package distributes prebuilt font files.
+    true
+}
+
+check() {
+    test -n "$(find . \( -iname '*.ttf' -o -iname '*.otf' \) -print -quit)"
+}
+
+package() {
+    install -dm755 "${PKG_DIR}/usr/share/fonts/hack-font"
+    find . \( -iname '*.ttf' -o -iname '*.otf' \) -type f -exec install -m644 {} "${PKG_DIR}/usr/share/fonts/hack-font/" \;
+}

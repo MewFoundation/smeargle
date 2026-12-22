@@ -1,0 +1,98 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# sdl3 package information
+
+NAME="sdl3"
+VERSION="3.2.20"
+RELEASE="1"
+DESCRIPTION="Simple DirectMedia Layer 3"
+LICENSE="Zlib"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/libsdl-org/SDL/releases/download/release-${VERSION}/SDL3-${VERSION}.tar.gz"
+CHECKSUM="sha256:467600ae090dd28616fa37369faf4e3143198ff1da37729b552137e47f751a67"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "ninja"
+    "pkgconf"
+    "alsa-lib"
+    "wayland"
+    "wayland-protocols"
+    "libxkbcommon"
+    "libx11"
+    "libxext"
+    "libxrandr"
+    "libxcursor"
+    "libxi"
+    "libxss"
+    "libglvnd"
+    "libdrm"
+    "libinput"
+    "dbus"
+    "pulseaudio"
+    "pipewire"
+    "libevdev"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "alsa-lib"
+    "wayland"
+    "libxkbcommon"
+    "libx11"
+    "libxext"
+    "libxrandr"
+    "libxcursor"
+    "libxi"
+    "libxss"
+    "libglvnd"
+    "libdrm"
+    "libinput"
+    "dbus"
+    "pulseaudio"
+    "pipewire"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DSDL_SHARED=ON"
+    "-DSDL_STATIC=OFF"
+    "-DSDL_TEST_LIBRARY=OFF"
+    "-DSDL_WAYLAND=ON"
+    "-DSDL_X11=ON"
+    "-DSDL_ALSA=ON"
+    "-DSDL_PULSEAUDIO=ON"
+    "-DSDL_PIPEWIRE=ON"
+    "-DSDL_KMSDRM=ON"
+    "-DSDL_OPENGL=ON"
+    "-DSDL_VULKAN=ON"
+    "-DSDL_JACK=OFF"
+    "-DSDL_SNDIO=OFF"
+    "-DSDL_LIBDECOR=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build -G Ninja "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

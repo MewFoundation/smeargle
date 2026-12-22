@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# lutris package information
+
+NAME="lutris"
+VERSION="0.5.18"
+RELEASE="1"
+DESCRIPTION="Open gaming platform for Linux"
+LICENSE="GPL-3.0-or-later"
+ARCH="any"
+
+# Sources
+SOURCE="https://github.com/lutris/lutris/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:b9d4ad052d1c750910940d5cc7c583967c0c65c1584b7f4a1abaf46e40c3d8d1"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "meson"
+    "ninja"
+    "python"
+    "gettext"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "python"
+    "gtk3"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

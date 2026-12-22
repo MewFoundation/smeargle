@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# ipfs-kubo package information
+
+NAME="ipfs-kubo"
+VERSION="0.34.0"
+RELEASE="1"
+DESCRIPTION="IPFS implementation in Go (Kubo)"
+LICENSE="MIT OR Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/ipfs/kubo/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:0294057f8b6c1246773b17eabbbfe68d76073df9809d0eb3c19cf238c0175e0b"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "go"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    go build -trimpath -o ipfs ./cmd/ipfs
+}
+
+check() {
+    ./ipfs version
+}
+
+package() {
+    install -Dm755 ipfs "${PKG_DIR}/usr/bin/ipfs"
+}

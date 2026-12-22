@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# fluidsynth package information
+
+NAME="fluidsynth"
+VERSION="2.4.6"
+RELEASE="1"
+DESCRIPTION="Real-time software synthesizer based on SoundFont"
+LICENSE="LGPL-2.1-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/FluidSynth/fluidsynth/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:a6be90fd4842b9e7246500597180af5cf213c11bfa3998a3236dd8ff47961ea8"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "make"
+    "pkgconf"
+    "glib"
+    "libsndfile"
+    "alsa-lib"
+    "readline"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "glib"
+    "libsndfile"
+    "alsa-lib"
+    "readline"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-Denable-alsa=ON"
+    "-Denable-readline=ON"
+    "-Denable-libsndfile=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

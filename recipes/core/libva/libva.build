@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libva package information
+
+NAME="libva"
+VERSION="2.22.0"
+RELEASE="1"
+DESCRIPTION="Video Acceleration (VA) API for Linux"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/intel/libva/releases/download/${VERSION}/libva-${VERSION}.tar.bz2"
+CHECKSUM="sha256:e3da2250654c8d52b3f59f8cb3f3d8e7fb1a2ee64378dbc400fbc5663de7edb8"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "libdrm"
+    "libx11"
+    "libxext"
+    "libxfixes"
+    "wayland"
+    "libglvnd"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libdrm"
+    "libx11"
+    "libxext"
+    "libxfixes"
+    "wayland"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dwith_x11=yes"
+    "-Dwith_glx=yes"
+    "-Dwith_wayland=yes"
+    "-Dwith_drm=yes"
+    "-Denable_docs=false"
+    "-Ddriverdir=/usr/lib/dri"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

@@ -1,0 +1,72 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# openttd package information
+
+NAME="openttd"
+VERSION="14.1"
+RELEASE="1"
+DESCRIPTION="Transport simulation game (dedicated server build, no SDL in tree)"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/OpenTTD/OpenTTD/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:56f30930e9bef5b97ebcfc643c35708429a9b1ad80f9ff80e4ead5935b745d82"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "make"
+    "pkgconf"
+    "fmt"
+    "zlib"
+    "xz"
+    "lzo"
+    "libpng"
+    "freetype"
+    "fontconfig"
+    "icu"
+    "curl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "fmt"
+    "zlib"
+    "xz"
+    "lzo"
+    "libpng"
+    "freetype"
+    "fontconfig"
+    "icu"
+    "curl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DOPTION_DEDICATED=ON"
+    "-DOPTION_USE_ASSERTS=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

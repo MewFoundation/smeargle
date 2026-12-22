@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# hping3 package information
+
+NAME="hping3"
+VERSION="3.0.0-alpha-2"
+RELEASE="1"
+DESCRIPTION="TCP/IP packet assembler and analyzer (upstream snapshot, no release tag)"
+LICENSE="GPL-2.0-only"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/antirez/hping/archive/3547c7691742c6eaa31f8402e0ccbb81387c1b99.tar.gz"
+CHECKSUM="sha256:f4fad0197f493fa78546045dbc6da4040c2c80fc4e33b8d320af6b15dab19519"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "libpcap"
+    "tcl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libpcap"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure --no-tcl
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    test -x ./hping3
+}
+
+package() {
+    install -Dm755 hping3 "${PKG_DIR}/usr/sbin/hping3"
+    ln -sf hping3 "${PKG_DIR}/usr/sbin/hping"
+    install -Dm644 docs/hping3.8 "${PKG_DIR}/usr/share/man/man8/hping3.8"
+}

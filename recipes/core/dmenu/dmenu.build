@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# dmenu package information
+
+NAME="dmenu"
+VERSION="5.3"
+RELEASE="1"
+DESCRIPTION="Dynamic menu for X11"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://dl.suckless.org/tools/dmenu-${VERSION}.tar.gz"
+CHECKSUM="sha256:1a8f53e6fd2d749839ec870c5e27b3e14da5c3eeacbfcb945d159e1d5433795f"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "libx11"
+    "libxft"
+    "libxinerama"
+    "fontconfig"
+    "freetype"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libx11"
+    "libxft"
+    "libxinerama"
+    "fontconfig"
+    "freetype"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make -j"${BUILD_JOBS}" PREFIX=/usr
+}
+
+check() {
+    true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" PREFIX=/usr install
+}

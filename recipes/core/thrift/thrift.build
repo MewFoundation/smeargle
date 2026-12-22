@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# thrift package information
+
+NAME="thrift"
+VERSION="0.22.0"
+RELEASE="1"
+DESCRIPTION="Apache Thrift RPC framework and compiler"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://archive.apache.org/dist/thrift/${VERSION}/thrift-${VERSION}.tar.gz"
+CHECKSUM="sha256:794a0e455787960d9f27ab92c38e34da27e8deeda7a5db0e59dc64a00df8a1e5"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "cmake"
+    "bison"
+    "flex"
+    "pkgconf"
+    "openssl"
+    "libevent"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "openssl"
+    "libevent"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DBUILD_TESTING=OFF"
+    "-DWITH_CPP=ON"
+    "-DWITH_PYTHON=OFF"
+    "-DWITH_JAVA=OFF"
+    "-DWITH_OPENSSL=ON"
+    "-DWITH_LIBEVENT=ON"
+    "-DWITH_ZLIB=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

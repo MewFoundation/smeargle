@@ -26,7 +26,7 @@ BUILD_DEPENDS=(
     "libpng"
     "libvorbis"
     "libsndfile"
-    "libsoxr"
+    "soxr"
 )
 
 # Runtime dependencies

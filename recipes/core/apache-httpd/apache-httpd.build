@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# apache-httpd package information
+
+NAME="apache-httpd"
+VERSION="2.4.62"
+RELEASE="1"
+DESCRIPTION="Apache HTTP Server"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://archive.apache.org/dist/httpd/httpd-${VERSION}.tar.gz"
+CHECKSUM="sha256:3e2404d762a2da03560d7ada379ba1599d32f04a0d70ad6ff86f44325f2f062d"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "perl"
+    "pkgconf"
+    "apr"
+    "apr-util"
+    "pcre2"
+    "openssl"
+    "nghttp2"
+    "zlib"
+    "libxml2"
+    "expat"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "apr"
+    "apr-util"
+    "pcre2"
+    "openssl"
+    "nghttp2"
+    "zlib"
+    "libxml2"
+    "expat"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--sysconfdir=/etc/httpd"
+    "--localstatedir=/var"
+    "--enable-mods-shared=most"
+    "--enable-mpms-shared=all"
+    "--with-apr=/usr"
+    "--with-apr-util=/usr"
+    "--with-pcre=/usr"
+    "--with-ssl=/usr"
+    "--enable-ssl"
+    "--enable-proxy"
+    "--enable-proxy-http"
+    "--enable-http2"
+    "--enable-rewrite"
+    "--enable-deflate"
+    "--enable-expires"
+    "--enable-headers"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

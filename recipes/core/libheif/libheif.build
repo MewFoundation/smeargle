@@ -1,0 +1,72 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# libheif package information
+
+NAME="libheif"
+VERSION="1.19.8"
+RELEASE="1"
+DESCRIPTION="HEIF and AVIF image format library"
+LICENSE="LGPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/strukturag/libheif/releases/download/v${VERSION}/libheif-${VERSION}.tar.gz"
+CHECKSUM="sha256:6c4a5b08e6eae66d199977468859dea3b5e059081db8928f7c7c16e53836c906"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "cmake"
+    "make"
+    "pkgconf"
+    "libde265"
+    "aom"
+    "x265"
+    "libjpeg-turbo"
+    "libpng"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libde265"
+    "aom"
+    "x265"
+    "libjpeg-turbo"
+    "libpng"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DWITH_LIBDE265=ON"
+    "-DWITH_X265=ON"
+    "-DWITH_AOM_ENCODER=ON"
+    "-DWITH_AOM_DECODER=ON"
+    "-DWITH_JPEG_ENCODER=ON"
+    "-DWITH_JPEG_DECODER=ON"
+    "-DWITH_EXAMPLES=OFF"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

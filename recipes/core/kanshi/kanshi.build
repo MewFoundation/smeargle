@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# kanshi package information
+
+NAME="kanshi"
+VERSION="1.7.0"
+RELEASE="1"
+DESCRIPTION="Dynamic display configuration tool for Wayland"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://git.sr.ht/~emersion/kanshi/archive/v${VERSION}.tar.gz"
+CHECKSUM="sha256:d35b2a0b41a36cc55066320ae7ae5b176450546a4ed67ee09e7241ecd36bfc73"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "wayland"
+    "wayland-protocols"
+    "scdoc"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "wayland"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dman-pages=enabled"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

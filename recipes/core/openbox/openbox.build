@@ -1,0 +1,78 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# openbox package information
+
+NAME="openbox"
+VERSION="3.6.1"
+RELEASE="1"
+DESCRIPTION="A highly configurable, next generation window manager"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="http://openbox.org/dist/openbox/openbox-${VERSION}.tar.gz"
+CHECKSUM="sha256:8b4ac0760018c77c0044fab06a4f0c510ba87eae934d9983b10878483bde7ef7"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "libx11"
+    "libxext"
+    "libxrandr"
+    "libxinerama"
+    "libxcursor"
+    "libxft"
+    "libxml2"
+    "pango"
+    "cairo"
+    "glib"
+    "fontconfig"
+    "freetype"
+    "libsm"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libx11"
+    "libxext"
+    "libxrandr"
+    "libxinerama"
+    "libxcursor"
+    "libxft"
+    "libxml2"
+    "pango"
+    "cairo"
+    "glib"
+    "fontconfig"
+    "freetype"
+    "libsm"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--disable-static"
+    "--disable-imlib2"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

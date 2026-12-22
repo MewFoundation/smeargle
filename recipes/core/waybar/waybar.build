@@ -1,0 +1,99 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# waybar package information
+
+NAME="waybar"
+VERSION="0.13.0"
+RELEASE="1"
+DESCRIPTION="Highly customizable Wayland bar for Sway and Wlroots based compositors"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/Alexays/Waybar/archive/refs/tags/${VERSION}.tar.gz"
+CHECKSUM="sha256:5148c802ecdcb459f0dbcb20b43a30f5751e9c1b2c9ed7bb893aa87f37212307"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "gtk3"
+    "wayland"
+    "wayland-protocols"
+    "libxkbcommon"
+    "libinput"
+    "libevdev"
+    "libnl"
+    "jsoncpp"
+    "fmt"
+    "spdlog"
+    "pulseaudio"
+    "pipewire"
+    "glib"
+    "scdoc"
+    "systemd"
+    "libxcb"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "gtk3"
+    "wayland"
+    "libxkbcommon"
+    "libinput"
+    "libevdev"
+    "libnl"
+    "jsoncpp"
+    "fmt"
+    "spdlog"
+    "pulseaudio"
+    "pipewire"
+    "glib"
+    "systemd"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dpulseaudio=enabled"
+    "-Dpipewire=enabled"
+    "-Dmpd=disabled"
+    "-Dsndio=disabled"
+    "-Dlibinput=enabled"
+    "-Dlibevdev=enabled"
+    "-Dlibnl=enabled"
+    "-Dwireplumber=enabled"
+    "-Dupower_glib=disabled"
+    "-Dsystemd=enabled"
+    "-Dman-pages=enabled"
+    "-Dtests=disabled"
+    "-Dcava=disabled"
+    "-Dgps=disabled"
+    "-Djack=disabled"
+    "-Dlibudev=enabled"
+    "-Drfkill=enabled"
+    "-Dlogin=enabled"
+    "-Dexperimental=false"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

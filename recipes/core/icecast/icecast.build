@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# icecast package information
+
+NAME="icecast"
+VERSION="2.4.4"
+RELEASE="1"
+DESCRIPTION="Streaming media server for audio and video"
+LICENSE="GPL-2.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://downloads.xiph.org/releases/icecast/icecast-${VERSION}.tar.gz"
+CHECKSUM="sha256:49b5979f9f614140b6a38046154203ee28218d8fc549888596a683ad604e4d44"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "pkgconf"
+    "libogg"
+    "libvorbis"
+    "libxml2"
+    "libxslt"
+    "curl"
+    "openssl"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "libogg"
+    "libvorbis"
+    "libxml2"
+    "libxslt"
+    "curl"
+    "openssl"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "--with-curl"
+    "--with-openssl"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    ./configure "${CONFIGURE_FLAGS[@]}"
+    make -j"${BUILD_JOBS}"
+}
+
+check() {
+    make check || true
+}
+
+package() {
+    make DESTDIR="${PKG_DIR}" install
+}

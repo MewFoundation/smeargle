@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# mujs package information
+
+NAME="mujs"
+VERSION="1.3.5"
+RELEASE="1"
+DESCRIPTION="MuJS embeddable Javascript interpreter"
+LICENSE="AGPL-3.0-or-later"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://mujs.com/downloads/mujs-${VERSION}.tar.gz"
+CHECKSUM="sha256:78a311ae4224400774cb09ef5baa2633c26971513f8b931d3224a0eb85b13e0b"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    make prefix=/usr -j"${BUILD_JOBS}"
+}
+
+check() {
+    echo 'print(1 + 1);' | ./mujs
+}
+
+package() {
+    make prefix=/usr DESTDIR="${PKG_DIR}" install
+}

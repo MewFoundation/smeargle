@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# cantarell-fonts package information
+
+NAME="cantarell-fonts"
+VERSION="0.303.1"
+RELEASE="1"
+DESCRIPTION="Cantarell sans-serif typeface family"
+LICENSE="OFL-1.1"
+ARCH="any"
+
+# Sources
+SOURCE="https://download.gnome.org/sources/cantarell-fonts/0.303/cantarell-fonts-${VERSION}.tar.xz"
+CHECKSUM="sha256:f9463a0659c63e57e381fdd753cf1929225395c5b49135989424761830530411"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "meson"
+    "ninja"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "fontconfig"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

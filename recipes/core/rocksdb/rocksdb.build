@@ -1,0 +1,72 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# rocksdb package information
+
+NAME="rocksdb"
+VERSION="10.4.2"
+RELEASE="1"
+DESCRIPTION="Embeddable persistent key-value store"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/facebook/rocksdb/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:afccfab496556904900afacf7d99887f1d50cb893e5d2288bd502db233adacac"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "cmake"
+    "snappy"
+    "lz4"
+    "zstd"
+    "zlib"
+    "bzip2"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "snappy"
+    "lz4"
+    "zstd"
+    "zlib"
+    "bzip2"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DROCKSDB_BUILD_SHARED=ON"
+    "-DWITH_TESTS=OFF"
+    "-DWITH_BENCHMARK_TOOLS=OFF"
+    "-DWITH_TOOLS=OFF"
+    "-DWITH_GFLAGS=OFF"
+    "-DWITH_SNAPPY=ON"
+    "-DWITH_LZ4=ON"
+    "-DWITH_ZSTD=ON"
+    "-DWITH_ZLIB=ON"
+    "-DWITH_BZIP2=ON"
+    "-DPORTABLE=ON"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

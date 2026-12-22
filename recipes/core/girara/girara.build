@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# girara package information
+
+NAME="girara"
+VERSION="0.4.5"
+RELEASE="1"
+DESCRIPTION="A library that implements a user interface that focuses on simplicity and minimalism"
+LICENSE="Zlib"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://pwmt.org/projects/girara/download/girara-${VERSION}.tar.xz"
+CHECKSUM="sha256:6b7f7993f82796854d5036572b879ffaaf7e0b619d12abdb318ce14757bdda91"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "gtk3"
+    "cairo"
+    "glib"
+    "json-c"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "gtk3"
+    "cairo"
+    "glib"
+    "json-c"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dtests=false"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}

@@ -1,0 +1,73 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# grpc package information
+
+NAME="grpc"
+VERSION="1.74.1"
+RELEASE="1"
+DESCRIPTION="High-performance RPC framework"
+LICENSE="Apache-2.0"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/grpc/grpc/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:7bf97c11cf3808d650a3a025bbf9c5f922c844a590826285067765dfd055d228"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "make"
+    "cmake"
+    "pkgconf"
+    "abseil-cpp"
+    "c-ares"
+    "protobuf"
+    "re2"
+    "openssl"
+    "zlib"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "abseil-cpp"
+    "c-ares"
+    "protobuf"
+    "re2"
+    "openssl"
+    "zlib"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "-DCMAKE_INSTALL_PREFIX=/usr"
+    "-DCMAKE_BUILD_TYPE=Release"
+    "-DBUILD_SHARED_LIBS=ON"
+    "-DgRPC_INSTALL=ON"
+    "-DgRPC_BUILD_TESTS=OFF"
+    "-DgRPC_ABSL_PROVIDER=package"
+    "-DgRPC_CARES_PROVIDER=package"
+    "-DgRPC_PROTOBUF_PROVIDER=package"
+    "-DgRPC_RE2_PROVIDER=package"
+    "-DgRPC_SSL_PROVIDER=package"
+    "-DgRPC_ZLIB_PROVIDER=package"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    cmake -S . -B build "${CONFIGURE_FLAGS[@]}"
+    cmake --build build -j "${BUILD_JOBS}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure || true
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" cmake --install build
+}

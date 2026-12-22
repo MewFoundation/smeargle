@@ -1,0 +1,79 @@
+# Copyright (c) 2026 Allexander Bergmans. All Rights Reserved.
+#
+# imv package information
+
+NAME="imv"
+VERSION="4.3.0"
+RELEASE="1"
+DESCRIPTION="A command line image viewer for tiling window managers"
+LICENSE="MIT"
+ARCH="x86_64"
+
+# Sources
+SOURCE="https://github.com/eXeC64/imv/archive/refs/tags/v${VERSION}.tar.gz"
+CHECKSUM="sha256:ad724a41366bb96d29e272f442f5378465fe163d16ec51d7abaa86b1fff7dbb6"
+
+
+# Build dependencies
+BUILD_DEPENDS=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "wayland"
+    "wayland-protocols"
+    "libxkbcommon"
+    "libpng"
+    "libjpeg-turbo"
+    "libtiff"
+    "librsvg"
+    "cairo"
+    "pango"
+    "fontconfig"
+    "freetype"
+    "scdoc"
+)
+
+# Runtime dependencies
+DEPENDS=(
+    "glibc"
+    "wayland"
+    "libxkbcommon"
+    "libpng"
+    "libjpeg-turbo"
+    "libtiff"
+    "librsvg"
+    "cairo"
+    "pango"
+    "fontconfig"
+    "freetype"
+)
+
+# Build configuration
+CONFIGURE_FLAGS=(
+    "--prefix=/usr"
+    "-Dwindows=wayland,x11"
+    "-Dfreeimage=disabled"
+    "-Dlibnsgif=disabled"
+    "-Dlibheif=disabled"
+    "-Dlibjxl=disabled"
+    "-Dtest=false"
+)
+
+# Build functions
+prepare() {
+    cd "${SRC_DIR}"
+}
+
+build() {
+    meson setup build "${CONFIGURE_FLAGS[@]}"
+    meson compile -C build -j "${BUILD_JOBS}"
+}
+
+check() {
+    meson test -C build --no-rebuild
+}
+
+package() {
+    DESTDIR="${PKG_DIR}" meson install -C build --no-rebuild
+}
